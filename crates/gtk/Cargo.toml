@@ -1,0 +1,24 @@
+[package]
+name = "voffice-gtk"
+description = "The calls of GTK and libadwaita that the screens of Voffice use, over controls that another program shows (WinUI 3)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[lib]
+name = "gtk"
+doctest = false
+
+[dependencies]
+cairo = { workspace = true }
+pango = { workspace = true }
+voffice-gpu = { workspace = true }
+image = { workspace = true }
+serde_json = "1"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_System_Time"] }
+
+[lints]
+workspace = true

@@ -1,0 +1,17 @@
+[package]
+name = "voffice-adw"
+description = "The names of libadwaita that the screens of Voffice use"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[lib]
+name = "adw"
+doctest = false
+
+[dependencies]
+gtk = { workspace = true }
+
+[lints]
+workspace = true
