@@ -1,0 +1,17 @@
+[package]
+name = "voffice-pangocairo"
+description = "Shows the texts of voffice-pango in a scene of voffice-cairo"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[lib]
+name = "pangocairo"
+
+[dependencies]
+cairo = { workspace = true }
+pango = { workspace = true }
+
+[lints]
+workspace = true

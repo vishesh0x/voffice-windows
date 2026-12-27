@@ -1,0 +1,22 @@
+[package]
+name = "voffice-pango"
+description = "The calls of Pango that Voffice lays out text with, in plain Rust: HarfRust for the letters, Fontique for the fonts"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[lib]
+name = "pango"
+
+[dependencies]
+cairo = { workspace = true }
+fontique = "0.14"
+harfrust = "0.16"
+skrifa = "0.50"
+icu_segmenter = "2.4"
+icu_properties = "2.3"
+unicode-bidi = "0.3"
+
+[lints]
+workspace = true

@@ -1,0 +1,18 @@
+[package]
+name = "voffice-cairo"
+description = "The calls of Cairo that Voffice draws with. They record a scene, which Direct2D, a PDF file or a picture shows"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[lib]
+name = "cairo"
+
+[dependencies]
+tiny-skia = "0.12"
+skrifa = "0.50"
+krilla = { version = "0.8", default-features = false, features = ["raster-images"] }
+
+[lints]
+workspace = true
