@@ -7,7 +7,7 @@ fn main() {
     let files: Vec<String> = std::env::args().skip(1).collect();
     std::env::set_var("VOFFICE_HOME", std::env::temp_dir().join("voffice-tree"));
     wire::set_query(|q| if q.contains("\"here\"") { Some("true".into()) } else { None });
-    let mut f = |v: &Json| voffice::start::start(v);
+    let mut f = |v: &Json| voffice_native::start::start(v);
     f(&wire::json!({ "languages": ["en-US"], "files": files }));
     let (mut nodes, mut kids): (BTreeMap<u64, (String, Json)>, BTreeMap<u64, Vec<(String, u64)>>) = Default::default();
     for _ in 0..60 {

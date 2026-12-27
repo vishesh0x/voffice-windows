@@ -11,7 +11,7 @@ if ($LASTEXITCODE) { throw 'cargo' }
 $out = Join-Path $root "dist\Voffice-$Arch"
 if (Test-Path $out) { Remove-Item -Recurse -Force $out }
 $lib = Join-Path $root "target\$target\$Profile"
-dotnet publish app\Voffice.csproj -c Release -r "win-$Arch" "-p:Platform=$Arch" "-p:VofficeNative=$lib\voffice.dll" -o $out
+dotnet publish app\Voffice.csproj -c Release -r "win-$Arch" "-p:Platform=$Arch" "-p:VofficeNative=$lib\voffice_native.dll" -o $out
 if ($LASTEXITCODE) { throw 'dotnet' }
 Copy-Item "$lib\voffice-cli.exe" $out
 # The index of the resources of WinUI. A publish can leave it behind.

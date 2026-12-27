@@ -7,7 +7,8 @@ license.workspace = true
 rust-version.workspace = true
 
 [lib]
-name = "voffice"
+# Not only "voffice": the C# program is Voffice.dll, and Windows sees no difference between large and small letters.
+name = "voffice_native"
 crate-type = ["cdylib", "rlib"]
 doctest = false
 

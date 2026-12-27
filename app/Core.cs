@@ -5,10 +5,10 @@ using System.Text.Json.Nodes;
 
 namespace Voffice;
 
-/// <summary>The calls of voffice.dll, the library with all of Voffice but the controls.</summary>
+/// <summary>The calls of voffice_native.dll, the library with all of Voffice but the controls.</summary>
 static unsafe partial class Core
 {
-    const string Lib = "voffice";
+    const string Lib = "voffice_native";
 
     [StructLayout(LayoutKind.Sequential)]
     struct Bytes { public byte* At; public nuint Len; }
