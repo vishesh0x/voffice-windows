@@ -23,6 +23,7 @@ sealed partial class App : Application, IXamlMetadataProvider
     {
         // The options without a window are in voffice-cli.exe, which can write to a console.
         files = [.. args.Where(a => !a.StartsWith('-')).Select(Path.GetFullPath)];
+        AppDomain.CurrentDomain.UnhandledException += (_, e) => Log.Write(e.ExceptionObject);
         WinRT.ComWrappersSupport.InitializeComWrappers();
         Native.SetCurrentProcessExplicitAppUserModelID("in.visheshraghuvanshi.Voffice");
         var one = AppInstance.FindOrRegisterForKey(Environment.GetEnvironmentVariable("VOFFICE_HOME") ?? "Voffice");
@@ -97,6 +98,20 @@ sealed partial class App : Application, IXamlMetadataProvider
     }
 
     protected override void OnLaunched(LaunchActivatedEventArgs args)
+    {
+        try
+        {
+            Begin();
+        }
+        catch (Exception e)
+        {
+            // Without this the program ends with a number and no words.
+            Log.Write(e);
+            Exit();
+        }
+    }
+
+    void Begin()
     {
         Resources.MergedDictionaries.Add(new XamlControlsResources());
         Look.Start(this);

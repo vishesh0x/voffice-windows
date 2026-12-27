@@ -44,7 +44,13 @@ function Start-Voffice([string[]]$files) {
     for ($k = 0; $k -lt 80; $k++) {
         Start-Sleep -Milliseconds 500
         $script:p.Refresh()
-        if ($script:p.HasExited) { Write-Output "FAIL: the program ended with $($script:p.ExitCode)"; $script:bad++; return }
+        if ($script:p.HasExited) {
+            Write-Output ("FAIL: the program ended with 0x{0:X8}" -f $script:p.ExitCode)
+            $script:bad++
+            Get-WinEvent -LogName Application -MaxEvents 6 -ErrorAction SilentlyContinue | Where-Object { $_.ProviderName -match 'Error|Runtime' } | ForEach-Object { $_.Message }
+            Faults
+            throw 'no program to look at'
+        }
         if ($script:p.MainWindowHandle -ne 0) { break }
     }
     if ($script:p.MainWindowHandle -eq 0) { Write-Output 'FAIL: no window came'; $script:bad++; return }
