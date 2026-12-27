@@ -41,7 +41,7 @@ macro_rules! words {
 pub(crate) use words;
 
 words! {
-    Align { Fill "fill", Start "start", End "end", Center "center", Baseline "center" }
+    Align { Fill "fill", Start "start", End "end", Center "center", Baseline "baseline" }
     Orientation { Horizontal "h", Vertical "v" }
     AccessibleRole { Presentation "none", Img "img", TextBox "text", Status "status", List "list", Heading "heading", TabList "tabs", Tab "tab", Grid "grid", Table "table", Button "button", Group "group", Document "document", Generic "generic", Label "label" }
     AccessibleAnnouncementPriority { Low "low", Medium "medium", High "high" }

@@ -1,7 +1,7 @@
 //! Actions, menus, files and lists.
 
 use crate::glib::{self, Error, Priority};
-use crate::object::{new, IsA, Object, ObjectType, SignalHandlerId};
+use crate::object::{new, IsA, Object, SignalHandlerId};
 use crate::value::{GString, ToValue, Value};
 use crate::{wire, Window};
 use serde_json::json;

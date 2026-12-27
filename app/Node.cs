@@ -162,7 +162,7 @@ abstract class Node
         e.Margin = new Thickness(Num("margin-start"), Num("margin-top"), Num("margin-end"), Num("margin-bottom"));
         e.Visibility = Visible ? Visibility.Visible : Visibility.Collapsed;
         e.HorizontalAlignment = Text("halign") switch { "start" => HorizontalAlignment.Left, "end" => HorizontalAlignment.Right, "center" => HorizontalAlignment.Center, _ => HorizontalAlignment.Stretch };
-        e.VerticalAlignment = Text("valign") switch { "start" => VerticalAlignment.Top, "end" => VerticalAlignment.Bottom, "center" => VerticalAlignment.Center, _ => VerticalAlignment.Stretch };
+        e.VerticalAlignment = Text("valign") switch { "start" => VerticalAlignment.Top, "end" => VerticalAlignment.Bottom, "center" or "baseline" => VerticalAlignment.Center, _ => VerticalAlignment.Stretch };
         if (Num("width-request") > 0) e.MinWidth = Num("width-request");
         if (Num("height-request") > 0) e.MinHeight = Num("height-request");
     }

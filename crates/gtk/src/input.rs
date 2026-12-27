@@ -3,7 +3,7 @@
 use crate::controls::{Application, Window};
 use crate::gdk::{DragAction, FileList, Key, ModifierType, Rectangle, ScrollUnit};
 use crate::glib::{Propagation, Type};
-use crate::object::{new, Builder, Cast, IsA, Object, ObjectExt, ObjectType, WeakRef};
+use crate::object::{new, Builder, Cast, IsA, Object, ObjectExt, WeakRef};
 use crate::value::{GString, ToValue, Value};
 use crate::widget::{words, Widget};
 use crate::wire;

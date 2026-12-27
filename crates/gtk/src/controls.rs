@@ -160,7 +160,7 @@ macro_rules! props {
         pub fn $get(&self) -> Option<Widget> { self.kid($n) }
         pub fn $set(&self, v: Option<&impl IsA<Widget>>) { self.set_kid($n, v.map(|w| w.upcast_ref::<Widget>())); }
     };
-    (@ $get:ident $set:ident $n:literal $k:ty) => {
+    (@ $get:ident $set:ident $n:literal [$k:ty]) => {
         pub fn $set(&self, v: $k) { self.set($n, v.to_value()); }
     };
 }
@@ -171,9 +171,9 @@ props! {
     ToggleButton { is_active set_active "active" bool; }
     MenuButton { icon_name set_icon_name "icon" icon; is_active set_active "active" bool; is_primary set_primary "primary" bool; child set_child "child" kid; }
     Label { label set_label "label" text; is_selectable set_selectable "selectable" bool; wraps set_wrap "wrap" bool; max_width_chars set_max_width_chars "max-chars" int;
-        width_chars set_width_chars "chars" int; lines set_lines "lines" int; _e set_ellipsize "ellipsize" (pango::EllipsizeMode); _j set_justify "justify" (Justification); }
+        width_chars set_width_chars "chars" int; lines set_lines "lines" int; _e set_ellipsize "ellipsize" [pango::EllipsizeMode]; _j set_justify "justify" [Justification]; }
     Image { pixel_size set_pixel_size "pixel-size" int; }
-    Picture { _f set_content_fit "fit" (ContentFit); can_shrink set_can_shrink "shrink" bool; }
+    Picture { _f set_content_fit "fit" [ContentFit]; can_shrink set_can_shrink "shrink" bool; }
     Entry { placeholder set_placeholder_text "placeholder" maybe; width_chars set_width_chars "chars" int; }
     ScrolledWindow { child set_child "child" kid; }
     ListBoxRow { child set_child "child" kid; is_selectable set_selectable "selectable" bool; is_activatable set_activatable "activatable" bool; }
@@ -188,7 +188,7 @@ props! {
     ApplicationWindow { content set_content "child" kid; }
     HeaderBar { title_widget set_title_widget "title" kid; }
     WindowTitle { title set_title "title" text; subtitle set_subtitle "subtitle" text; }
-    ToolbarView { content set_content "child" kid; _s set_top_bar_style "style" (ToolbarStyle); }
+    ToolbarView { content set_content "child" kid; _s set_top_bar_style "style" [ToolbarStyle]; }
     OverlaySplitView { content set_content "child" kid; sidebar set_sidebar "side" kid; shows_sidebar set_show_sidebar "side-shown" bool; is_collapsed set_collapsed "collapsed" bool; }
     NavigationSplitView { is_collapsed set_collapsed "collapsed" bool; shows_content set_show_content "content-shown" bool; }
     Clamp { child set_child "child" kid; }

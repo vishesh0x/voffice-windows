@@ -126,7 +126,7 @@ static class Answers
                 break;
             case "move-focus":
                 {
-                    var to = v.GetProperty("to").GetString() switch { "tab-backward" => FocusNavigationDirection.Previous, "up" => FocusNavigationDirection.Up, "down" => FocusNavigationDirection.Down, "left" => FocusNavigationDirection.Left, "right" => FocusNavigationDirection.Right, _ => FocusNavigationDirection.Next };
+                    var to = v.GetProperty("to").GetString() switch { "back" => FocusNavigationDirection.Previous, "up" => FocusNavigationDirection.Up, "down" => FocusNavigationDirection.Down, "left" => FocusNavigationDirection.Left, "right" => FocusNavigationDirection.Right, _ => FocusNavigationDirection.Next };
                     if (n is { Shown: true }) FocusManager.TryMoveFocus(to, new FindNextElementOptions { SearchRoot = n.El.XamlRoot?.Content });
                     break;
                 }

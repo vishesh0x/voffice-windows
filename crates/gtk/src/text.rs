@@ -1,7 +1,7 @@
 //! Longer texts with more than one line.
 
 use crate::glib;
-use crate::object::{new, Builder, Cast, Object, ObjectExt};
+use crate::object::{new, Builder, Object, ObjectExt};
 use crate::value::{GString, ToValue, Value};
 use crate::widget::Widget;
 use crate::wire;
