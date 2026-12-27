@@ -7,6 +7,7 @@ use documents_core::slides::arrange::Align;
 use documents_core::slides::model::{LineFmt, SLine};
 use documents_core::slides::paint;
 use documents_core::slides::style::{Line, DASHES};
+use gtk::prelude::WidgetExt;
 use std::rc::Rc;
 
 const KEYS: [(&str, &str); 43] = [
@@ -219,7 +220,6 @@ pub fn add(v: &Rc<DeckView>) {
         // After a title slide comes one with a title and content, and after that the same again.
         v.edit(|e| e.add_slide(1));
     });
-    a.with("slide-new", |v, t| v.edit(|e| e.add_slide(t.parse().unwrap_or(1))));
     a.on("slide-copy", |v| v.edit(DeckEdit::duplicate_slide));
     a.on("slide-delete", |v| {
         if !v.edit(DeckEdit::delete_slide) {
@@ -240,6 +240,15 @@ pub fn add(v: &Rc<DeckView>) {
     a.on("background-picture", dialogs::background_picture);
     a.on("size", dialogs::size);
     a.on("transition", dialogs::transition);
+    a.switch("notes", |v| {
+        let on = v.root.end_child().is_some_and(|w| w.is_visible());
+        v.notes_show(!on);
+        if on {
+            v.canvas.grab_focus();
+        } else {
+            v.notes.grab_focus();
+        }
+    });
     a.switch("hide", |v| {
         let on = !v.ed.borrow().this().hidden;
         v.edit(|e| e.step(0, documents_core::edit::deck::Touch::Slide, |e, i| e.set_hidden(i as i32, on)));

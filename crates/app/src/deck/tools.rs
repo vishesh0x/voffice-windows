@@ -1,5 +1,6 @@
 //! The row of tools over a slide.
 
+use crate::i18n::t;
 use super::{commands, DeckView, Tool};
 use crate::{brand, ui};
 use documents_core::slides::geom;
@@ -39,6 +40,8 @@ pub const SLIDE: &[(&str, &str)] = &[
     ("Transition…", "ed.transition"),
     ("Hide in the show", "ed.hide"),
     ("Slide numbers", "ed.numbers-on"),
+    ("", ""),
+    ("Notes for the speaker", "ed.notes"),
 ];
 
 pub struct Tools {
@@ -98,7 +101,7 @@ fn shape_button(v: &Rc<DeckView>) -> gtk::MenuButton {
         col.append(&flow);
     }
     pop.set_child(Some(&gtk::ScrolledWindow::builder().child(&col).min_content_height(360).hscrollbar_policy(gtk::PolicyType::Never).propagate_natural_width(true).build()));
-    let b = gtk::MenuButton::builder().icon_name("voffice-shape-symbolic").tooltip_text("Shapes and lines").popover(&pop).focus_on_click(false).build();
+    let b = gtk::MenuButton::builder().icon_name("voffice-shape-symbolic").tooltip_text(&*t("Shapes and lines")).popover(&pop).focus_on_click(false).build();
     b.add_css_class("flat");
     ui::name(&b, "Shapes and lines");
     b
@@ -127,7 +130,7 @@ fn name_of(kind: &str, arrow: bool) -> String {
         _ => "",
     };
     if !known.is_empty() {
-        return known.into();
+        return t(known).into_owned();
     }
     let mut out = String::new();
     for c in kind.replace("flowChart", "").chars() {
@@ -206,9 +209,19 @@ impl Tools {
                 v.canvas.grab_focus();
             }
         });
-        let layouts: Vec<(&str, String)> = LAYOUTS.iter().map(|l| (l.0, format!("ed.slide-new::{}", l.1))).collect();
-        let refs: Vec<(&str, &str)> = layouts.iter().map(|(a, b)| (*a, b.as_str())).collect();
-        let new = ui::menu_button("voffice-layout-symbolic", "New slide with a layout", &refs);
+        let new = ui::menu_button("voffice-layout-symbolic", "New slide with a layout", &[]);
+        let pop = gtk::Popover::new();
+        let (me, p) = (v.me.clone(), pop.downgrade());
+        pop.set_child(Some(&super::dialogs::layout_cards(move |k| {
+            if let Some(p) = p.upgrade() {
+                p.popdown();
+            }
+            if let Some(v) = me.upgrade() {
+                v.edit(|e| e.add_slide(k));
+                v.canvas.grab_focus();
+            }
+        })));
+        new.set_popover(Some(&pop));
 
         let words = gtk::Box::new(gtk::Orientation::Horizontal, 2);
         let look = gtk::Box::new(gtk::Orientation::Horizontal, 2);
@@ -315,7 +328,7 @@ impl Tools {
             if self.align.icon_name().as_deref() != Some(icon) {
                 self.align.set_icon_name(icon);
             }
-            self.font.show(l.font.as_deref().unwrap_or("Theme font"));
+            self.font.show(l.font.as_deref().unwrap_or(&t("Theme font")));
             self.size.show(Some(l.size_pt));
         }
     }

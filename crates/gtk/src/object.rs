@@ -1,6 +1,6 @@
 //! Objects with properties, signals and a parent: what GObject is for GTK.
 
-use crate::value::{GString, ToValue, Value};
+use crate::value::{FromValue, GString, ToValue, Value};
 use crate::wire;
 use std::any::Any;
 use std::cell::{Cell, RefCell};
@@ -361,7 +361,7 @@ impl Object {
     }
 
     pub fn bind_property<'a>(&self, from: &'static str, to: &'a impl ObjectType, name: &'static str) -> Binding<'a> {
-        Binding { from: self.clone(), prop: from, to: to.object().clone(), name, not: false, now: false, _p: PhantomData }
+        Binding { from: self.clone(), prop: from, to: to.object().clone(), name, not: false, now: false, turn: None, _p: PhantomData }
     }
 }
 
@@ -372,10 +372,16 @@ pub struct Binding<'a> {
     name: &'static str,
     not: bool,
     now: bool,
+    turn: Option<Rc<dyn Fn(&Value) -> Option<Value>>>,
     _p: PhantomData<&'a ()>,
 }
 
 impl Binding<'_> {
+    /// The other property gets what `f` makes of the first one.
+    pub fn transform_to<A: FromValue, B: ToValue>(mut self, f: impl Fn(&(), A) -> Option<B> + 'static) -> Self {
+        self.turn = Some(Rc::new(move |v| f(&(), A::from_value(v)?).map(|b| b.to_value())));
+        self
+    }
     pub fn invert_boolean(mut self) -> Self {
         self.not = true;
         self
@@ -385,11 +391,17 @@ impl Binding<'_> {
         self
     }
     pub fn build(self) {
-        let (from, to, prop, name, not) = (Rc::downgrade(&self.from.0), Rc::downgrade(&self.to.0), self.prop, self.name, self.not);
+        let (from, to, prop, name, not, turn) = (Rc::downgrade(&self.from.0), Rc::downgrade(&self.to.0), self.prop, self.name, self.not, self.turn);
         let go = move || {
             if let (Some(a), Some(b)) = (from.upgrade(), to.upgrade()) {
                 let v = Object(a).get(prop);
-                Object(b).set(name, if not { Value::Bool(!v.bool().unwrap_or(false)) } else { v });
+                let v = match &turn {
+                    Some(f) => f(&v),
+                    None => Some(if not { Value::Bool(!v.bool().unwrap_or(false)) } else { v }),
+                };
+                if let Some(v) = v {
+                    Object(b).set(name, v);
+                }
             }
         };
         if self.now {

@@ -142,7 +142,8 @@ static class Look
 
     static void Box(Node n, Border b)
     {
-        b.Background = null;
+        // Without a colour a border does not feel the pointer.
+        b.Background = n.Raw("input") is null ? null : new SolidColorBrush(Colors.Transparent);
         b.BorderBrush = null;
         b.BorderThickness = new Thickness(0);
         b.Padding = new Thickness(0);
@@ -167,7 +168,8 @@ static class Look
             b.Shadow = new ThemeShadow();
             b.Translation = new global::System.Numerics.Vector3(0, 0, 16);
         }
-        if (n.Has("format-bar")) b.Padding = T(8, 4);
+        if (n.Has("format-bar")) b.Padding = T(8, Up(n, "low") ? 1 : 4);
+        if (n.Has("left-bar")) (b.Background, b.Padding, b.BorderBrush, b.BorderThickness) = (Brush("red-wash"), T(12, 6), Brush("rule"), new Thickness(0, 0, 0, 1));
         if (n.Has("folio-bar")) (b.Padding, b.BorderBrush, b.BorderThickness, b.MinHeight) = (T(10, 2), Brush("rule"), new Thickness(0, 1, 0, 0), 34);
         if (n.Has("sheet-tabs")) (b.Padding, b.BorderBrush, b.BorderThickness) = (T(6, 0), Brush("rule"), new Thickness(0, 1, 0, 0));
         if (n.Has("formula-bar")) (b.Padding, b.BorderBrush, b.BorderThickness) = (T(8, 4), Brush("rule"), new Thickness(0, 0, 0, 1));
@@ -212,6 +214,7 @@ static class Look
             b.BorderBrush = Brush("red");
             b.FontWeight = new FontWeight((ushort)(now ? 700 : 400));
         }
+        if (n.Has("more-tools")) (b.Foreground, b.MinWidth, b.Padding) = (Brush("red-text"), 26, T(4, 4));
         if (n.Has("on")) b.Background = Brush("red-wash");
         if (Up(n, "presenter") && flat) b.Foreground = new SolidColorBrush(Hex(0xF4F0E8));
     }

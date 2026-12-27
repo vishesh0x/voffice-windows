@@ -2,7 +2,7 @@
 
 pub use gtk::dialogs::{AboutDialog, AlertDialog, Dialog, PreferencesDialog, ResponseAppearance};
 pub use gtk::{
-    ActionRow, Application, ApplicationWindow, Banner, Breakpoint, BreakpointCondition, BreakpointConditionLengthType, ButtonContent, Clamp, ColorScheme, ComboRow, EntryRow, ExpanderRow, HeaderBar,
+    ActionRow, Application, ApplicationWindow, Banner, Breakpoint, CallbackAnimationTarget, Easing, TimedAnimation, BreakpointCondition, BreakpointConditionLengthType, ButtonContent, Clamp, ColorScheme, ComboRow, EntryRow, ExpanderRow, HeaderBar,
     LengthUnit, NavigationPage, NavigationSplitView, OverlaySplitView, PasswordEntryRow, PreferencesGroup, PreferencesPage, PreferencesRow, SpinRow, SplitButton, StatusPage, StyleManager,
     SwitchRow, ToolbarStyle, ToolbarView, WindowTitle,
 };

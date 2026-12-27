@@ -179,7 +179,7 @@ props! {
     ListBoxRow { child set_child "child" kid; is_selectable set_selectable "selectable" bool; is_activatable set_activatable "activatable" bool; }
     FlowBox { a set_max_children_per_line "most" int; b set_min_children_per_line "least" int; }
     Overlay { child set_child "child" kid; }
-    Paned { position set_position "position" int; }
+    Paned { position set_position "position" int; end_child set_end_child "end" kid; start_child set_start_child "start" kid; }
     Popover { child set_child "child" kid; has_arrow set_has_arrow "arrow" bool; }
     Revealer { child set_child "child" kid; reveals_child set_reveal_child "reveal" bool; }
     Frame { child set_child "child" kid; }
@@ -357,7 +357,7 @@ build! {
     maximum_size "most" i32; tightening_threshold "tight" i32; show_start_title_buttons "start-buttons" bool; show_end_title_buttons "end-buttons" bool; default_width "default-width" i32;
     default_height "default-height" i32; content_width "width" i32; content_height "height" i32; decorated "decorated" bool; modal "modal" bool; pixel_size "pixel-size" i32;
     can_shrink "shrink" bool; content_fit "fit" ContentFit; spinning "spinning" bool; transition_type "transition" RevealerTransitionType; selected "selected" u32;
-    search_enabled "search" bool; monospace "mono" bool; accepts_tab "tab" bool; top_margin "pad-top" i32; bottom_margin "pad-bottom" i32; left_margin "pad-left" i32;
+    search_enabled "search" bool; pin_sidebar "pin" bool; monospace "mono" bool; accepts_tab "tab" bool; top_margin "pad-top" i32; bottom_margin "pad-bottom" i32; left_margin "pad-left" i32;
     right_margin "pad-right" i32; max_height "max-rows" u32; with_alpha "alpha" bool;
 }
 /// `wrap_mode` and `popover position` take types of two families.
@@ -1085,6 +1085,7 @@ impl Application {
         let l = self.part("windows", || RefCell::new(Vec::<WeakRef<Window>>::new()));
         if !l.borrow().iter().any(|x| x.upgrade().as_ref() == Some(w)) {
             l.borrow_mut().push(w.downgrade());
+            self.emit("window-added", &[w.to_value()]);
         }
     }
     fn forget_window(&self, w: &Window) {
@@ -1116,6 +1117,14 @@ impl Application {
     pub fn connect_startup(&self, f: impl Fn(&Application) + 'static) {
         self.on("startup", move |a, _| {
             f(a);
+            Value::None
+        });
+    }
+    pub fn connect_window_added(&self, f: impl Fn(&Application, &Window) + 'static) {
+        self.on("window-added", move |a, v| {
+            if let Some(Ok(w)) = v.first().map(|v| v.get::<Window>()) {
+                f(a, &w);
+            }
             Value::None
         });
     }
@@ -1319,16 +1328,22 @@ impl SpinRow {
 pub enum BreakpointConditionLengthType {
     MaxWidth,
     MinWidth,
+    MaxHeight,
 }
 #[derive(Clone, Copy)]
 pub enum LengthUnit {
     Sp,
     Px,
 }
-pub struct BreakpointCondition(f64, bool);
+pub struct BreakpointCondition(Vec<(BreakpointConditionLengthType, f64)>);
 impl BreakpointCondition {
     pub fn new_length(t: BreakpointConditionLengthType, v: f64, _: LengthUnit) -> BreakpointCondition {
-        BreakpointCondition(v, matches!(t, BreakpointConditionLengthType::MaxWidth))
+        BreakpointCondition(vec![(t, v)])
+    }
+    /// Both must be true.
+    pub fn new_and(mut a: BreakpointCondition, b: BreakpointCondition) -> BreakpointCondition {
+        a.0.extend(b.0);
+        a
     }
 }
 struct Setter {
@@ -1341,20 +1356,40 @@ struct Setter {
 impl Breakpoint {
     pub fn new(c: BreakpointCondition) -> Breakpoint {
         let b: Breakpoint = new();
-        b.set("limit", c.0.to_value());
-        b.set("most", c.1.to_value());
+        b.attach("limits", c);
         b
     }
     pub fn add_setter(&self, o: &impl ObjectType, name: &'static str, v: Option<&Value>) {
         // The names of GTK that are other words on the way to the screens.
         let name = match name {
             "width-chars" => "chars",
+            "show-sidebar" => "side-shown",
             n => n,
         };
         self.part("setters", || RefCell::new(Vec::<Setter>::new())).borrow_mut().push(Setter { on: o.object().downgrade(), name, v: v.cloned().unwrap_or_default(), old: RefCell::default() });
     }
-    fn fits(&self, w: f64) -> bool {
-        if self.flag("most") { w <= self.number("limit") } else { w >= self.number("limit") }
+    /// When it starts to count, and when it stops.
+    pub fn connect_apply(&self, f: impl Fn(&Breakpoint) + 'static) {
+        self.on("apply", move |b, _| {
+            f(b);
+            Value::None
+        });
+    }
+    pub fn connect_unapply(&self, f: impl Fn(&Breakpoint) + 'static) {
+        self.on("unapply", move |b, _| {
+            f(b);
+            Value::None
+        });
+    }
+    fn fits(&self, w: f64, h: f64) -> bool {
+        use BreakpointConditionLengthType as T;
+        self.attached::<BreakpointCondition>("limits").is_some_and(|c| {
+            c.0.iter().all(|(t, v)| match t {
+                T::MaxWidth => w <= *v,
+                T::MinWidth => w >= *v,
+                T::MaxHeight => h <= *v,
+            })
+        })
     }
     fn turn(&self, on: bool) {
         for s in self.part("setters", || RefCell::new(Vec::<Setter>::new())).borrow().iter() {
@@ -1366,14 +1401,15 @@ impl Breakpoint {
                 o.set(s.name, v);
             }
         }
+        self.emit(if on { "apply" } else { "unapply" }, &[]);
     }
 }
 
 /// Only the last breakpoint that fits counts, as in libadwaita.
-pub(crate) fn breakpoints(w: &Window, width: f64) {
+pub(crate) fn breakpoints(w: &Window, width: f64, height: f64) {
     let Some(l) = w.attached::<RefCell<Vec<Breakpoint>>>("breaks") else { return };
     let l = l.borrow();
-    let now = l.iter().rposition(|b| b.fits(width));
+    let now = l.iter().rposition(|b| b.fits(width, height));
     let was = w.get("break").int().map(|i| i as usize);
     if now == was {
         return;
@@ -1397,5 +1433,82 @@ impl FileFilter {
     }
     pub(crate) fn json(&self) -> serde_json::Value {
         json!({ "name": &*self.words("name"), "suffixes": self.words("suffixes").split_whitespace().collect::<Vec<_>>() })
+    }
+}
+
+// ---------------------------------------------------------------- movement
+
+#[derive(Clone, Copy)]
+pub enum Easing {
+    Linear,
+    EaseOutCubic,
+}
+pub struct CallbackAnimationTarget(std::rc::Rc<dyn Fn(f64)>);
+impl CallbackAnimationTarget {
+    pub fn new(f: impl Fn(f64) + 'static) -> CallbackAnimationTarget {
+        CallbackAnimationTarget(std::rc::Rc::new(f))
+    }
+}
+/// A value that goes from one number to another.
+pub struct TimedAnimation {
+    on: Option<WeakRef<Widget>>,
+    from: f64,
+    to: f64,
+    ms: u32,
+    easing: Easing,
+    target: Option<std::rc::Rc<dyn Fn(f64)>>,
+}
+impl TimedAnimation {
+    pub fn builder() -> TimedAnimation {
+        TimedAnimation { on: None, from: 0.0, to: 1.0, ms: 200, easing: Easing::Linear, target: None }
+    }
+    pub fn widget(mut self, w: &impl IsA<Widget>) -> Self {
+        self.on = Some(w.upcast_ref::<Widget>().downgrade());
+        self
+    }
+    pub fn value_from(mut self, v: f64) -> Self {
+        self.from = v;
+        self
+    }
+    pub fn value_to(mut self, v: f64) -> Self {
+        self.to = v;
+        self
+    }
+    pub fn duration(mut self, ms: u32) -> Self {
+        self.ms = ms;
+        self
+    }
+    pub fn easing(mut self, e: Easing) -> Self {
+        self.easing = e;
+        self
+    }
+    pub fn target(mut self, t: &CallbackAnimationTarget) -> Self {
+        self.target = Some(t.0.clone());
+        self
+    }
+    pub fn build(self) -> Self {
+        self
+    }
+    /// Without movement in the settings of Windows, only the end shows.
+    pub fn play(self) {
+        let (Some(f), Some(w)) = (self.target, self.on.and_then(|w| w.upgrade())) else { return };
+        if !w.settings().is_gtk_enable_animations() || self.ms == 0 {
+            return f(self.to);
+        }
+        let start = Cell::new(None);
+        let (from, to, ms, easing) = (self.from, self.to, f64::from(self.ms), self.easing);
+        w.add_tick_callback(move |_, c| {
+            let t0 = start.get().unwrap_or_else(|| {
+                start.set(Some(c.frame_time()));
+                c.frame_time()
+            });
+            let t = ((c.frame_time() - t0) as f64 / 1000.0 / ms).min(1.0);
+            let k = match easing {
+                Easing::Linear => t,
+                Easing::EaseOutCubic => 1.0 - (1.0 - t).powi(3),
+            };
+            f(from + (to - from) * k);
+            if t < 1.0 { glib::ControlFlow::Continue } else { glib::ControlFlow::Break }
+        });
     }
 }

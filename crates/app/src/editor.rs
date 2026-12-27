@@ -18,11 +18,22 @@ pub struct Host {
     folio: RefCell<Option<Box<dyn Fn()>>>,
     say: RefCell<Option<Say>>,
     stamp: RefCell<Option<Say>>,
+    /// The folder of the file. Dialogs for files start there.
+    pub folder: RefCell<Option<std::path::PathBuf>>,
 }
 
 impl Host {
     pub fn window(&self) -> Option<adw::ApplicationWindow> {
         self.window.upgrade()
+    }
+
+    /// A dialog for a file or a folder that starts in the folder of the document.
+    pub fn dialog(&self, title: &str) -> gtk::FileDialog {
+        let d = gtk::FileDialog::builder().title(&*crate::i18n::t(title)).build();
+        if let Some(p) = &*self.folder.borrow() {
+            d.set_initial_folder(Some(&gio::File::for_path(p)));
+        }
+        d
     }
 
     /// The document changed.
@@ -43,14 +54,14 @@ impl Host {
     /// A short message in the bar at the bottom.
     pub fn say(&self, t: &str) {
         if let Some(f) = &*self.say.borrow() {
-            f(t);
+            f(&crate::i18n::t(t));
         }
     }
 
     /// The rubber stamp: only for a first save, an export, and a PDF tool that is done.
     pub fn stamp(&self, t: &str) {
         if let Some(f) = &*self.stamp.borrow() {
-            f(t);
+            f(&crate::i18n::t(t));
         }
     }
 
@@ -93,6 +104,8 @@ pub trait Editor {
     fn side_first(&self) -> bool {
         false
     }
+    /// The window became very low, or high again: the parts beside the document give their space to it.
+    fn short(&self, _low: bool) {}
     /// The commands, with the prefix "ed".
     fn actions(&self) -> gio::SimpleActionGroup;
     /// Takes over what is still being typed (a cell, a slide's text).

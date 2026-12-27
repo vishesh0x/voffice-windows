@@ -136,7 +136,7 @@ fn jpeg(p: &Rgba) -> Result<Vec<u8>, String> {
 
 impl Scan {
     fn new(app: &adw::Application) -> Rc<Scan> {
-        let win = adw::Window::builder().application(app).title(&*t("Pages from paper")).default_width(1000).default_height(760).width_request(360).height_request(420).build();
+        let win = adw::Window::builder().application(app).title(&*t("Pages from paper")).default_width(1000).default_height(760).width_request(300).height_request(240).build();
         let title = adw::WindowTitle::new(&t("Pages from paper"), "");
         let bar = adw::HeaderBar::builder().title_widget(&title).build();
         let add = gtk::Button::builder().label(&*t("Add photos…")).build();
@@ -593,7 +593,7 @@ impl Scan {
             };
             let group = gtk::ListBox::builder().selection_mode(gtk::SelectionMode::None).css_classes(["boxed-list"]).build();
             let combo = |title: &str, all: &[&str], at: u32| {
-                let r = adw::ComboRow::builder().title(&*t(title)).model(&gtk::StringList::new(all)).selected(at).build();
+                let r = adw::ComboRow::builder().title(&*t(title)).model(&ui::texts(all)).selected(at).build();
                 group.append(&r);
                 r
             };
@@ -678,7 +678,10 @@ impl Scan {
                 (None, None) => scan_export::docx(&all).and_then(|b| voffice_files::open_bytes("text.docx", b, None).map_err(|e| e.to_string())).and_then(|(c, _)| {
                     let Content::Word(_) = &c else { return Err(String::new()) };
                     let ext = crate::settings::default_format(voffice_files::Family::Word).unwrap_or("docx");
-                    window::show(&s.app, c, voffice_files::Origin::new_file(ext), &t("Text from paper")).map(|w| w.win.present())
+                    window::show(&s.app, c, voffice_files::Origin::new_file(ext), &t("Text from paper")).map(|w| {
+                        w.not_in_a_file();
+                        w.win.present();
+                    })
                 }),
             };
             if let Err(e) = r {

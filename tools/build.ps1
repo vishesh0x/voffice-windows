@@ -14,6 +14,13 @@ $lib = Join-Path $root "target\$target\$Profile"
 dotnet publish app\Voffice.csproj -c Release -r "win-$Arch" "-p:Platform=$Arch" "-p:VofficeNative=$lib\voffice.dll" -o $out
 if ($LASTEXITCODE) { throw 'dotnet' }
 Copy-Item "$lib\voffice-cli.exe" $out
+# The index of the resources of WinUI. A publish can leave it behind.
+if (-not (Test-Path "$out\Voffice.pri")) {
+    $pri = Get-ChildItem -Recurse app\bin, app\obj -Include Voffice.pri, resources.pri | Select-Object -First 1
+    if (-not $pri) { throw 'no Voffice.pri' }
+    Copy-Item $pri.FullName "$out\Voffice.pri"
+}
+Get-ChildItem $out -Filter *.pri | ForEach-Object { "$($_.Name) $($_.Length)" }
 Copy-Item LICENSE $out
 $size = [math]::Round((Get-ChildItem -Recurse $out | Measure-Object Length -Sum).Sum / 1MB)
 Write-Output "$out has $size MB"

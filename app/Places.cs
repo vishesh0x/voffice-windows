@@ -10,12 +10,11 @@ using Windows.Foundation;
 
 namespace Voffice;
 
-/// <summary>A part that scrolls. A bar of tools gets a small arrow at each end where more of it is.</summary>
+/// <summary>A part that scrolls.</summary>
 sealed class ScrollNode : Node
 {
     Border frame = null!;
     ScrollViewer? view;
-    RepeatButton? less, more;
     bool Tools => Text("h-policy") == "external";
 
     protected override FrameworkElement Make() => frame = new Border();
@@ -38,8 +37,8 @@ sealed class ScrollNode : Node
             view.ViewChanged += (_, _) => Tell();
             view.SizeChanged += (_, _) => Tell();
             Bars();
-            if (Tools) frame.Child = Arrows();
-            else frame.Child = view;
+            if (Tools) Sideways();
+            frame.Child = view;
         }
         if (!ReferenceEquals(view.Content, k?.El))
         {
@@ -49,24 +48,9 @@ sealed class ScrollNode : Node
         }
     }
 
-    Grid Arrows()
+    /// <summary>The wheel moves a bar of tools to the side.</summary>
+    void Sideways()
     {
-        RepeatButton One(string glyph, double by, HorizontalAlignment at)
-        {
-            var b = new RepeatButton
-            {
-                Content = new FontIcon { Glyph = glyph, FontSize = 9, FontFamily = new FontFamily("Segoe Fluent Icons,Segoe MDL2 Assets") }, HorizontalAlignment = at, VerticalAlignment = VerticalAlignment.Stretch, Width = 22, Padding = new Thickness(0),
-                BorderThickness = new Thickness(0), CornerRadius = new CornerRadius(4), Visibility = Visibility.Collapsed, IsTabStop = false, AllowFocusOnInteraction = false, Background = Look.Brush("card"),
-            };
-            AutomationProperties.SetAccessibilityView(b, Microsoft.UI.Xaml.Automation.Peers.AccessibilityView.Raw);
-            b.Click += (_, _) => view!.ChangeView(view.HorizontalOffset + by, null, null);
-            return b;
-        }
-        (less, more) = (One("\uE76B", -140, HorizontalAlignment.Left), One("\uE76C", 140, HorizontalAlignment.Right));
-        var g = new Grid();
-        g.Children.Add(view);
-        g.Children.Add(less);
-        g.Children.Add(more);
         view!.AddHandler(UIElement.PointerWheelChangedEvent, new PointerEventHandler((_, e) =>
         {
             if (view.ScrollableWidth <= 0) return;
@@ -75,14 +59,11 @@ sealed class ScrollNode : Node
         }), true);
         // The control with the focus is always in view.
         view.BringIntoViewOnFocusChange = true;
-        return g;
     }
 
     void Tell()
     {
         if (view is null) return;
-        if (less is not null) less.Visibility = view.HorizontalOffset > 1 ? Visibility.Visible : Visibility.Collapsed;
-        if (more is not null) more.Visibility = view.HorizontalOffset < view.ScrollableWidth - 1 ? Visibility.Visible : Visibility.Collapsed;
         Send("scroll", new JsonObject { ["x"] = view.HorizontalOffset, ["y"] = view.VerticalOffset, ["aw"] = view.ExtentWidth, ["ah"] = view.ExtentHeight, ["w"] = view.ViewportWidth, ["h"] = view.ViewportHeight });
     }
 
