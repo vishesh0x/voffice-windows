@@ -8,6 +8,8 @@
 pub mod start;
 #[cfg(windows)]
 mod printer;
+#[cfg(windows)]
+mod shell;
 
 use gtk::{front, glib, wire};
 use std::cell::{Cell, RefCell};
@@ -183,6 +185,20 @@ pub unsafe extern "C" fn vo_clipboard(form: *const u8, len: usize) -> Bytes {
     // SAFETY: see `text`.
     let f = unsafe { text(form, len) };
     safe(None, || gtk::gdk::clipboard_bytes(f)).map_or(Bytes::NONE, Bytes::of)
+}
+
+/// A service of Windows: `files`, `trash`, `show-in-folder`, `recent` or `recent-clear`.
+#[no_mangle]
+pub unsafe extern "C" fn vo_shell(what: *const u8, what_len: usize, at: *const u8, len: usize) -> Bytes {
+    // SAFETY: see `text`.
+    let (n, v) = unsafe { (text(what, what_len), json(text(at, len))) };
+    #[cfg(windows)]
+    return safe(Bytes::NONE, || Bytes::of(shell::call(n, &v).to_string()));
+    #[cfg(not(windows))]
+    {
+        let _ = (n, v);
+        Bytes::NONE
+    }
 }
 
 #[no_mangle]

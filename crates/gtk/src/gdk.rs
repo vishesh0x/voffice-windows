@@ -308,15 +308,20 @@ impl FromValue for Texture {
     }
 }
 
-/// The app gives the way to draw an SVG file.
-type Svg = fn(&[u8]) -> Option<Texture>;
-static SVG: std::sync::OnceLock<Svg> = std::sync::OnceLock::new();
-pub fn set_svg(f: Svg) {
-    let _ = SVG.set(f);
-}
+/// An SVG file at its own size.
 fn svg(b: &[u8]) -> Option<Texture> {
-    let head = std::str::from_utf8(b.get(..b.len().min(300))?).ok()?;
-    if head.contains("<svg") { SVG.get().and_then(|f| f(b)) } else { None }
+    let head = String::from_utf8_lossy(b.get(..b.len().min(600))?);
+    if !head.contains("<svg") {
+        return None;
+    }
+    let tree = resvg::usvg::Tree::from_data(b, &Default::default(), &Default::default()).ok()?;
+    let (w, h) = (tree.size().width(), tree.size().height());
+    let k = (8192.0 / w.max(h)).min(1.0);
+    let mut p = resvg::tiny_skia::Pixmap::new((w * k).ceil() as u32, (h * k).ceil() as u32)?;
+    resvg::render(&tree, resvg::tiny_skia::Transform::from_scale(k, k), &mut p.as_mut());
+    let mut data = p.data().to_vec();
+    data.as_chunks_mut::<4>().0.iter_mut().for_each(|c| c.swap(0, 2));
+    Some(Texture::make(p.width() as i32, p.height() as i32, data))
 }
 
 // ---------------------------------------------------------------- the clipboard

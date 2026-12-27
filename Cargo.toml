@@ -44,3 +44,10 @@ perf = { level = "warn", priority = -1 }
 too_many_arguments = "allow"
 type_complexity = "allow"
 len_without_is_empty = "allow"
+
+# For the checks: almost as fast as a release, and much faster to build.
+[profile.ci]
+inherits = "release"
+lto = "off"
+opt-level = 2
+codegen-units = 16
