@@ -978,6 +978,9 @@ impl Window {
     pub fn set_transient_for(&self, w: Option<&impl IsA<Window>>) {
         self.set("over", w.map_or(Value::None, |w| w.upcast_ref::<Window>().to_value()));
     }
+    pub fn default_size(&self) -> (i32, i32) {
+        (self.number("default-width") as i32, self.number("default-height") as i32)
+    }
     pub fn set_default_size(&self, w: i32, h: i32) {
         self.set("default-width", w.to_value());
         self.set("default-height", h.to_value());

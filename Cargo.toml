@@ -1,0 +1,46 @@
+[workspace]
+members = ["crates/cairo", "crates/pango", "crates/pangocairo", "crates/draw", "crates/files", "crates/gpu", "crates/gtk", "crates/adw", "crates/app"]
+# voffice-core is a git submodule with its own workspace.
+exclude = ["core"]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+rust-version = "1.96"
+
+[workspace.dependencies]
+documents-core = { path = "core/rust/core" }
+voffice-files = { path = "crates/files" }
+voffice-draw = { path = "crates/draw" }
+# Our own crates with the calls of Cairo and Pango that the drawing code uses, so that crates/draw stays the same as in voffice-linux.
+cairo = { package = "voffice-cairo", path = "crates/cairo" }
+pango = { package = "voffice-pango", path = "crates/pango" }
+pangocairo = { package = "voffice-pangocairo", path = "crates/pangocairo" }
+# The same for GTK and libadwaita: the screens are the ones of voffice-linux, and WinUI 3 shows them.
+gtk = { package = "voffice-gtk", path = "crates/gtk" }
+adw = { package = "voffice-adw", path = "crates/adw" }
+voffice-gpu = { path = "crates/gpu" }
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "gif", "bmp", "webp", "tiff"] }
+hayro = "0.10"
+
+[profile.dev]
+opt-level = 1
+
+# The readers, the PDF rasterizer and the picture decoders are too slow without optimisation.
+[profile.dev.package."*"]
+opt-level = 2
+
+[profile.release]
+lto = "thin"
+codegen-units = 4
+
+[workspace.lints.clippy]
+correctness = { level = "deny", priority = -1 }
+suspicious = { level = "deny", priority = -1 }
+perf = { level = "warn", priority = -1 }
+# Drawing code passes many plain numbers.
+too_many_arguments = "allow"
+type_complexity = "allow"
+len_without_is_empty = "allow"

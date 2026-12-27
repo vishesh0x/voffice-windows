@@ -226,9 +226,11 @@ impl TextView {
     pub fn set_wrap_mode(&self, v: crate::controls::WrapMode) {
         self.set("wrap-mode", v.to_value());
     }
-    #[allow(unused)]
-    fn _w(&self) -> &Widget {
-        self.upcast_ref()
+    /// The font of all of the text, with its size in pixels.
+    pub fn set_look(&self, family: &str, px: f64, bold: bool, italic: bool) {
+        for (n, v) in [("font", family.to_value()), ("font-size", px.to_value()), ("bold", bold.to_value()), ("italic", italic.to_value())] {
+            self.set(n, v);
+        }
     }
 }
 

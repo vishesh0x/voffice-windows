@@ -3,7 +3,7 @@
 use crate::object::{Inner, Object, ObjectType};
 use crate::value::Value;
 use crate::{gdk, glib};
-use serde_json::{json, Value as Json};
+pub use serde_json::{json, Value as Json};
 use std::cell::{Cell, RefCell};
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::future::Future;

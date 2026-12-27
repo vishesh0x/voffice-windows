@@ -1,0 +1,36 @@
+[package]
+name = "voffice-app"
+description = "The screens of Voffice: what they show and what each command does"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[lib]
+name = "voffice_app"
+path = "src/lib.rs"
+doctest = false
+
+[[bin]]
+name = "voffice-cli"
+path = "src/main.rs"
+
+# The windows live on one thread, so their tests bring their own main.
+[[test]]
+name = "windows"
+harness = false
+
+[dependencies]
+documents-core = { workspace = true }
+voffice-files = { workspace = true }
+voffice-draw = { workspace = true }
+gtk = { workspace = true }
+adw = { workspace = true }
+cairo = { workspace = true }
+hayro = { workspace = true }
+image = { workspace = true }
+pangocairo = { workspace = true }
+async-channel = "2"
+
+[lints]
+workspace = true

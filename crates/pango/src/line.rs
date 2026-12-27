@@ -231,7 +231,7 @@ impl LayoutLine {
         let d = &self.0;
         let at = (index.max(0) as usize).clamp(d.start, d.start + d.len);
         for r in d.runs.iter().filter(|r| r.piece.from <= at && at < r.piece.to) {
-            for (x, c) in r.clusters().filter(|(_, c)| c.from <= at && at < c.to) {
+            if let Some((x, c)) = r.clusters().filter(|(_, c)| c.from <= at && at < c.to).next() {
                 let t = &d.text[c.from..c.to];
                 let edges = letters(t);
                 let n = (edges.len() + 1) as f64;
