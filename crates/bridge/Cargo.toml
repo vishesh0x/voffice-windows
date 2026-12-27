@@ -1,0 +1,38 @@
+[package]
+name = "voffice-bridge"
+description = "The library that the WinUI 3 program calls: it starts the screens, takes events and gives changes"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[lib]
+name = "voffice"
+crate-type = ["cdylib", "rlib"]
+doctest = false
+
+[dependencies]
+voffice-app = { path = "../app" }
+voffice-files = { workspace = true }
+voffice-draw = { workspace = true }
+voffice-gpu = { workspace = true }
+cairo = { workspace = true }
+gtk = { workspace = true }
+adw = { workspace = true }
+serde_json = "1"
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.62", features = [
+    "Win32_Foundation",
+    "Win32_Globalization",
+    "Win32_Graphics_Gdi",
+    "Win32_Graphics_Printing",
+    "Win32_System_Com",
+    "Win32_System_Memory",
+    "Win32_UI_Controls",
+    "Win32_UI_Controls_Dialogs",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
+[lints]
+workspace = true

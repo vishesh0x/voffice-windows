@@ -267,6 +267,10 @@ impl Texture {
     pub fn save_to_png(&self, p: impl AsRef<Path>) -> Result<(), Error> {
         std::fs::write(p, &*self.save_to_png_bytes()).map_err(Error::of)
     }
+    /// Its pixels: blue, green, red, alpha, with the alpha in the colours already.
+    pub fn premultiplied(&self) -> Vec<u8> {
+        self.0.data.clone()
+    }
     fn rgba(&self) -> image::RgbaImage {
         let data = self.0.data.as_chunks::<4>().0.iter().flat_map(|p| {
             let c = |v: u8| (u32::from(v) * 255 + u32::from(p[3]) / 2).checked_div(p[3].into()).unwrap_or(0).min(255) as u8;

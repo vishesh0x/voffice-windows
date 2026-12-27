@@ -240,6 +240,14 @@ pub fn run_ready() -> bool {
     if LOOP.with(|l| l.busy.replace(true)) {
         return false;
     }
+    // Also when a task ends in a panic.
+    struct Done;
+    impl Drop for Done {
+        fn drop(&mut self) {
+            LOOP.with(|l| l.busy.set(false));
+        }
+    }
+    let _done = Done;
     let mut any = false;
     for _ in 0..200 {
         let mut now = false;
@@ -286,7 +294,6 @@ pub fn run_ready() -> bool {
             break;
         }
     }
-    LOOP.with(|l| l.busy.set(false));
     any
 }
 

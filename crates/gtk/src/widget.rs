@@ -521,7 +521,7 @@ pub(crate) fn alone() {
     use crate::canvas::Canvas;
     for w in wire::every::<Widget>() {
         let win = w.is::<Window>();
-        if !w.is_mapped() || w.width() != 0 {
+        if !w.is_mapped() || w.width() != 0 && !win {
             continue;
         }
         let size = if win {

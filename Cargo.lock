@@ -2330,6 +2330,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "voffice-bridge"
+version = "0.1.0"
+dependencies = [
+ "serde_json",
+ "voffice-adw",
+ "voffice-app",
+ "voffice-cairo",
+ "voffice-draw",
+ "voffice-files",
+ "voffice-gpu",
+ "voffice-gtk",
+ "windows",
+]
+
+[[package]]
 name = "voffice-cairo"
 version = "0.1.0"
 dependencies = [
