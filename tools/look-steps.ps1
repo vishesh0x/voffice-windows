@@ -1,12 +1,154 @@
 # The steps of tools/look.ps1. Each part starts the program again.
-Start-Voffice
-Shot 'home'
-Tree
-Faults
-Stop-Voffice
-foreach ($t in 'docx', 'xlsx', 'pptx', 'pdf') {
-    Start-Voffice @("$fixtures\complex.$t")
-    Shot $t
-    Faults
-    Stop-Voffice
+
+Part 'home' {
+    Start-Voffice
+    Shot 'home'
+    Tree 60
+    Nameless
+    Press 'Main menu'
+    Shot 'home-menu'
+    Keys '{ESC}'
+    Press 'New' 'Text'
+    Shot 'home-new'
+    Keys '^,' 900
+    Shot 'settings'
+    Keys '{ESC}'
+}
+
+Part 'word' {
+    $f = Copy-File 'complex\complex.docx' 'complex.docx'
+    Start-Voffice @($f)
+    Shot 'word'
+    Tree
+    Nameless
+    $v = (View).Current.BoundingRectangle
+    Click ($v.X + $v.Width / 2) ($v.Y + $v.Height * 0.45)
+    Keys '{HOME}Typed-on-Windows {+}1 '
+    Check 'a screen reader gets the new text' ((Reads) -match 'Typed-on-Windows \+1')
+    Shot 'word-typed'
+    Keys '+{HOME}^b'
+    Shot 'word-bold'
+    Keys '^z^z' 700
+    Keys '^y' 700
+    Press 'Insert' 'Button'
+    Shot 'word-insert'
+    Keys '{ESC}'
+    Click ($v.X + $v.Width / 2) ($v.Y + $v.Height * 0.45) -Right
+    Shot 'word-context'
+    Keys '{ESC}'
+    Keys '^f' 800
+    Keys 'heading' 900
+    Shot 'word-find'
+    Keys '{ESC}'
+    $before = (Get-Item $f).LastWriteTimeUtc
+    Keys '^s' 2500
+    Check 'the document was written' ((Get-Item $f).LastWriteTimeUtc -ne $before)
+    Shot 'word-saved'
+    Check 'the typed words are in the file' ((Text-Of $f) -match 'Typed-on-Windows')
+    # Work that is not saved: the program asks first.
+    Click ($v.X + $v.Width / 2) ($v.Y + $v.Height * 0.45)
+    Keys 'more'
+    Keys '^w' 1200
+    Shot 'word-close'
+    Keys '{ESC}' 800
+    Check 'the window is still open' (-not $script:p.HasExited)
+}
+
+Part 'sheet' {
+    $f = Copy-File 'complex\complex.xlsx' 'complex.xlsx'
+    Start-Voffice @($f)
+    Shot 'sheet'
+    Nameless
+    $v = (View).Current.BoundingRectangle
+    Keys '^{HOME}{DOWN}{DOWN}{RIGHT}'
+    Keys 'Windows person{ENTER}' 700
+    Keys '{RIGHT}{RIGHT}{RIGHT}{RIGHT}'
+    Keys '=SUM(D2:D' 700
+    Shot 'sheet-formula'
+    Keys '5){ENTER}' 900
+    Shot 'sheet-typed'
+    # A block of cells with the mouse, then the menu.
+    Drag ($v.X + 120) ($v.Y + 120) ($v.X + 420) ($v.Y + 260)
+    Click ($v.X + 300) ($v.Y + 200) -Right
+    Shot 'sheet-context'
+    Keys '{ESC}'
+    Press 'Charts'
+    Start-Sleep 1
+    Shot 'sheet-charts'
+    $before = (Get-Item $f).LastWriteTimeUtc
+    Keys '^s' 2500
+    Check 'the sheet was written' ((Get-Item $f).LastWriteTimeUtc -ne $before)
+    Check 'the typed cell is in the file' ((Text-Of $f 'csv') -match 'Windows person')
+}
+
+Part 'slides' {
+    $f = Copy-File 'complex\complex.pptx' 'complex.pptx'
+    Start-Voffice @($f)
+    Shot 'slides'
+    Nameless
+    $v = (View).Current.BoundingRectangle
+    Click ($v.X + $v.Width / 2) ($v.Y + $v.Height * 0.42) -Times 2
+    Keys '{END} on Windows' 700
+    Shot 'slides-typed'
+    Keys '{ESC}{ESC}'
+    Keys '^m' 900
+    Shot 'slides-new'
+    Keys '^z' 700
+    $before = (Get-Item $f).LastWriteTimeUtc
+    Keys '^s' 2500
+    Check 'the slides were written' ((Get-Item $f).LastWriteTimeUtc -ne $before)
+    Check 'the typed words are on the slide' ((Text-Of $f) -match 'on Windows')
+    Keys '{F5}' 2500
+    Shot 'slides-show' -Whole
+    Keys '{RIGHT}{RIGHT}' 1500
+    Shot 'slides-show-2' -Whole
+    Keys '{ESC}' 1200
+}
+
+Part 'pdf' {
+    $f = Copy-File 'complex\complex.pdf' 'complex.pdf'
+    Start-Voffice @($f)
+    Shot 'pdf'
+    Nameless
+    $v = (View).Current.BoundingRectangle
+    Drag ($v.X + 200) ($v.Y + 120) ($v.X + 480) ($v.Y + 240)
+    Shot 'pdf-select'
+    Press 'Pen'
+    Drag ($v.X + 120) ($v.Y + 300) ($v.X + 360) ($v.Y + 420)
+    Shot 'pdf-pen'
+    To ($v.X + $v.Width / 2) ($v.Y + $v.Height / 2)
+    Wheel -1200
+    Shot 'pdf-wheel'
+    $before = (Get-Item $f).LastWriteTimeUtc
+    Keys '^s' 2500
+    Check 'the PDF was written' ((Get-Item $f).LastWriteTimeUtc -ne $before)
+    Shot 'pdf-saved'
+    Keys '^p' 2500
+    Shot 'pdf-print' -Whole
+}
+
+Part 'dark' {
+    $key = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize'
+    if (-not (Test-Path $key)) { [void](New-Item -Force $key) }
+    Set-ItemProperty $key AppsUseLightTheme 0 -Type DWord
+    try {
+        Start-Voffice
+        Shot 'dark-home'
+        Stop-Voffice
+        foreach ($t in 'docx', 'xlsx', 'pptx', 'pdf') {
+            Start-Voffice @("$fixtures\complex\complex.$t")
+            Shot "dark-$t"
+            Stop-Voffice
+        }
+    } finally { Set-ItemProperty $key AppsUseLightTheme 1 -Type DWord }
+}
+
+Part 'narrow' {
+    foreach ($t in 'docx', 'xlsx', 'pptx', 'pdf') {
+        Start-Voffice @("$fixtures\complex\complex.$t") 520 720
+        Shot "narrow-$t"
+        Stop-Voffice
+    }
+    Start-Voffice -w 520 -h 720
+    Shot 'narrow-home'
 }
