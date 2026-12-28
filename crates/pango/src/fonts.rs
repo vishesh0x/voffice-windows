@@ -35,6 +35,15 @@ pub struct Face {
     emoji: bool,
 }
 
+impl Face {
+    /// The name of the family that the font file gives.
+    pub(crate) fn family(&self) -> String {
+        use skrifa::MetadataProvider;
+        let name = |f: skrifa::FontRef<'_>| f.localized_strings(skrifa::string::StringId::FAMILY_NAME).english_or_first().map(|n| n.to_string());
+        skrifa::FontRef::from_index((*self.font.data).as_ref(), self.font.index).ok().and_then(name).unwrap_or_default()
+    }
+}
+
 impl std::fmt::Debug for Face {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         write!(f, "Face {}", self.font.id)

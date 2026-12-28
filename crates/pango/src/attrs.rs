@@ -67,6 +67,9 @@ impl FontDescription {
     pub fn set_family(&mut self, f: &str) {
         self.family = f.into();
     }
+    pub fn family(&self) -> Option<&str> {
+        (!self.family.is_empty()).then_some(&*self.family)
+    }
     pub fn set_size(&mut self, s: i32) {
         self.size = s;
     }

@@ -1,10 +1,10 @@
 //! One line of a layout: its letters from left to right, and the questions about them.
 
 use crate::attrs::{Look, Underline};
-use crate::fonts::FontMetrics;
+use crate::fonts::{Face, FontMetrics};
 use crate::layout::letters;
 use crate::shape::{Kind, Piece};
-use crate::{pts, units};
+use crate::{pts, units, FontDescription};
 use cairo::{Glyph, GlyphRun};
 use std::cell::OnceCell;
 use std::rc::Rc;
@@ -178,7 +178,7 @@ pub struct Item(Analysis);
 pub struct Analysis(FontOf);
 /// A font at a size.
 #[derive(Debug, Clone)]
-pub struct FontOf(FontMetrics);
+pub struct FontOf(FontMetrics, Rc<Face>);
 
 impl GlyphItem {
     pub fn item(&self) -> &Item {
@@ -198,10 +198,17 @@ impl Analysis {
 
 pub trait FontExt {
     fn metrics(&self, language: Option<&str>) -> FontMetrics;
+    /// The font that is really used, which can be another one than the text asks for.
+    fn describe(&self) -> FontDescription;
 }
 impl FontExt for FontOf {
     fn metrics(&self, _: Option<&str>) -> FontMetrics {
         self.0
+    }
+    fn describe(&self) -> FontDescription {
+        let mut d = FontDescription::new();
+        d.set_family(&self.1.family());
+        d
     }
 }
 
@@ -221,7 +228,7 @@ impl LayoutLine {
             .map(|r| {
                 let (f, k) = (&r.piece.how.face.sizes, r.piece.how.size);
                 let m = FontMetrics { ascent: units(f.ascent * k), descent: units(f.descent * k), height: units((f.ascent + f.descent + f.gap) * k) };
-                GlyphItem(Item(Analysis(FontOf(m))))
+                GlyphItem(Item(Analysis(FontOf(m, r.piece.how.face.clone()))))
             })
             .collect()
     }

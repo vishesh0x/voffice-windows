@@ -139,7 +139,7 @@ fn a_font_inside_a_file_is_used() {
     assert!(fonts::add_embedded(&list, &cache));
     assert!(!fonts::add_embedded(&list, &cache), "a font is added once");
     assert_eq!(shown(), "Voffice Test Face");
-    std::fs::remove_dir_all(&cache).unwrap();
+    assert!(!cache.exists(), "the font stays in memory");
 }
 
 #[test]
