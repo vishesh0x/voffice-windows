@@ -188,6 +188,8 @@ class ButtonNode : Node
     {
         if (Kid("child") is { } k)
         {
+            // Without this a screen reader says only "button".
+            if (Raw("a-label") is null && k.Words is { Length: > 0 } w) AutomationProperties.SetName(El0, w);
             if (!ReferenceEquals(Host.Content, k.El))
             {
                 Detach(k.El);
@@ -373,7 +375,14 @@ sealed class LabelNode : Node
     protected override FrameworkElement Make()
     {
         text = new TextBlock { TextAlignment = TextAlignment.Center };
-        return text;
+        // The coloured label of a kind of file.
+        return Has("sticker") ? new Border { Child = text, CornerRadius = new CornerRadius(4), Padding = new Thickness(6, 2, 6, 2) } : text;
+    }
+
+    protected override void Style()
+    {
+        if (El0 is Border b) Look.Sticker(this, b, text);
+        else base.Style();
     }
 
     protected override void Set(string name)
@@ -418,7 +427,7 @@ sealed class LabelNode : Node
     {
         base.Layout();
         // The text of WinUI starts at the top of its place, and that of the library is in the middle.
-        if (Raw("valign") is null) text.VerticalAlignment = Num("yalign", 0.5) < 0.3 ? VerticalAlignment.Top : VerticalAlignment.Center;
+        if (Raw("valign") is null && El0 == text) text.VerticalAlignment = Num("yalign", 0.5) < 0.3 ? VerticalAlignment.Top : VerticalAlignment.Center;
     }
 }
 
@@ -506,8 +515,25 @@ sealed class ImageNode : Node
         }
     }
 
+    protected override void Layout()
+    {
+        base.Layout();
+        Size();
+    }
+
     void Size()
     {
+        // The library asks for the height of a picture of a file; the picture can be larger.
+        if (Class == "Picture" && Num("height-request") is > 0 and var h && Raw("picture") is { ValueKind: JsonValueKind.Object } p)
+        {
+            double pw = Math.Max(1, p.GetProperty("w").GetDouble()), ph = Math.Max(1, p.GetProperty("h").GetDouble());
+            if (Text("fit") == "cover")
+            {
+                var k = Math.Min(64 / pw, h / ph);
+                (frame.MinWidth, frame.MinHeight, frame.Width, frame.Height) = (0, 0, pw * k, ph * k);
+            }
+            else frame.Height = h;
+        }
         if (Num("pixel-size") is > 0 and var s && frame.Child is Image i) (i.Width, i.Height) = (s, s);
     }
 }
@@ -525,7 +551,7 @@ sealed partial class DrawingNode : Node
     protected override FrameworkElement Make()
     {
         image = new Image { Stretch = Stretch.Fill };
-        field = new Field { Content = image, IsTabStop = false, UseSystemFocusVisuals = true };
+        field = new Field { Content = new BackPanel { Children = { image } }, HorizontalContentAlignment = HorizontalAlignment.Stretch, VerticalContentAlignment = VerticalAlignment.Stretch, IsTabStop = false, UseSystemFocusVisuals = true };
         field.SizeChanged += (_, e) =>
         {
             Send("size", new JsonObject { ["w"] = e.NewSize.Width, ["h"] = e.NewSize.Height });

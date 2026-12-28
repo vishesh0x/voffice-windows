@@ -119,6 +119,7 @@ static class Answers
                 break;
             case "focus":
                 // The control can be in a page or a dialog that is still on its way.
+                Link.Wants = n;
                 if (n is not null) App.Queue.TryEnqueue(() =>
                 {
                     if (n.Shown) n.Focus();

@@ -69,7 +69,7 @@ static class Look
     /// <summary>The pictures and texts that take their colours from here get them again.</summary>
     public static void Again()
     {
-        foreach (var n in Link.All.Where(n => n.Shown).ToArray()) Apply(n, n.El);
+        foreach (var n in Link.All.Where(n => n.Shown).ToArray()) n.Again();
     }
 
     static Thickness T(double x, double y) => new(x, y, x, y);
@@ -131,6 +131,13 @@ static class Look
         if (Up(n, "presenter")) t.Foreground = new SolidColorBrush(Hex(n.Has("presenter-count") || n.Has("presenter-clock") || n.Has("label-caps") ? 0xC9C2B6u : 0xF4F0E8u));
         if (n.Num("text-scale") is > 0 and var k && Math.Abs(k - 1) > 0.01) t.FontSize *= k;
         if (n.Text("family") is { } f) t.FontFamily = new FontFamily(f);
+    }
+
+    /// <summary>The coloured label of a kind of file.</summary>
+    public static void Sticker(Node n, Border b, TextBlock t)
+    {
+        b.Background = Brush(new[] { "doc", "sheet", "slides", "pdf", "pic" }.FirstOrDefault(n.Has) ?? "text");
+        (t.FontFamily, t.FontSize, t.FontWeight, t.CharacterSpacing, t.Foreground) = (Mono, 9, new FontWeight(700), 90, Brush("on-sticker"));
     }
 
     public static bool Up(Node? n, string c)

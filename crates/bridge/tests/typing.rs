@@ -1,0 +1,103 @@
+//! Typing, as the screens of Windows send it: events of controls go in, and the text of the view comes out.
+
+use gtk::wire::{self, json, Json};
+use std::collections::BTreeMap;
+
+/// A front that remembers the controls and draws nothing.
+#[derive(Default)]
+struct Front {
+    nodes: BTreeMap<u64, (String, Json)>,
+    focus: u64,
+}
+
+impl Front {
+    fn open(name: &str) -> Front {
+        let file = format!("{}/../../core/rust/core/tests/fixtures/complex/{name}", env!("CARGO_MANIFEST_DIR"));
+        std::env::set_var("VOFFICE_HOME", std::env::temp_dir().join(format!("voffice-typing-{}-{name}", std::process::id())));
+        wire::set_query(|q| if q.contains("\"here\"") { Some("true".into()) } else { None });
+        voffice_native::start::start(&json!({ "languages": ["en-US"], "files": [file] }));
+        let mut f = Front::default();
+        f.run(60);
+        // The views have a size only when the screens tell it.
+        let views: Vec<u64> = f.nodes.iter().filter(|n| n.1 .0 == "Canvas" || n.1 .0 == "ApplicationWindow").map(|n| *n.0).collect();
+        for id in views {
+            f.send(id, "size", json!({ "w": 1000.0, "h": 700.0 }));
+        }
+        f.run(20);
+        f
+    }
+    fn run(&mut self, n: usize) {
+        for _ in 0..n {
+            gtk::glib::run_ticks();
+            gtk::glib::run_ready();
+            std::thread::sleep(std::time::Duration::from_millis(5));
+            for c in wire::changes().map(|c| serde_json::from_str::<Vec<Json>>(&c).unwrap()).unwrap_or_default() {
+                let id = c[1].as_u64().unwrap_or(0);
+                match c[0].as_str().unwrap() {
+                    "n" => drop(self.nodes.insert(id, (c[2].as_str().unwrap().into(), c[3].clone()))),
+                    "p" => {
+                        if let Some(n) = self.nodes.get_mut(&id) {
+                            for (k, v) in c[2].as_object().unwrap() {
+                                n.1[k] = v.clone();
+                            }
+                        }
+                    }
+                    "x" => drop(self.nodes.remove(&id)),
+                    "c" if c[1][0] == "focus" => self.focus = c[1][1]["id"].as_u64().unwrap(),
+                    _ => {}
+                }
+            }
+        }
+    }
+    fn send(&mut self, id: u64, name: &str, v: Json) -> bool {
+        let used = gtk::front::event(id, name, &v);
+        self.run(5);
+        used
+    }
+    fn window(&self) -> u64 {
+        *self.nodes.iter().find(|n| n.1 .0 == "ApplicationWindow").unwrap().0
+    }
+    /// Letters go to the control with the focus, in the way of that control.
+    fn letters(&mut self, t: &str) {
+        for c in t.chars() {
+            let (class, p) = &self.nodes[&self.focus];
+            if p["writes"] == true {
+                self.send(self.focus, "commit", json!({ "text": c.to_string() }));
+            } else if class == "TextView" || class.ends_with("Entry") {
+                let t = format!("{}{c}", p["text"].as_str().unwrap_or(""));
+                let at = t.chars().count();
+                self.nodes.get_mut(&self.focus).unwrap().1["text"] = t.clone().into();
+                self.send(self.focus, "text", json!({ "from": at, "to": at, "text": t }));
+            } else {
+                self.send(self.window(), "key", json!({ "char": c.to_string(), "mods": 0 }));
+            }
+        }
+    }
+    fn key(&mut self, code: u32) {
+        if !self.send(self.window(), "key", json!({ "key": code, "mods": 0, "late": false })) {
+            self.send(self.window(), "key", json!({ "key": code, "mods": 0, "late": true }));
+        }
+    }
+    fn reads(&self) -> String {
+        self.nodes.iter().filter(|n| n.1 .0 == "Canvas" && n.1 .1["reads"] == true).map(|n| gtk::front::answer(*n.0, "text", &Json::Null)["text"].as_str().unwrap_or("").to_string()).collect::<Vec<_>>().join("\n")
+    }
+}
+
+#[test]
+fn letters_go_into_the_text_and_the_cells() {
+    let mut f = Front::open("complex.docx");
+    f.key(0xff50);
+    f.letters("Typed-on-Windows ");
+    assert!(f.reads().contains("Typed-on-Windows COMPLEX"), "{}", &f.reads()[..200]);
+}
+
+#[test]
+fn letters_go_into_cells() {
+    let mut f = Front::open("complex.xlsx");
+    f.key(0xff54);
+    f.key(0xff53);
+    f.letters("Windows person");
+    f.key(0xff0d);
+    f.key(0xff52);
+    assert!(f.reads().contains("Windows person"), "{}", f.reads());
+}

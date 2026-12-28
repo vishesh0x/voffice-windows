@@ -16,6 +16,8 @@ static class Link
 
     /// <summary>The changes come from the library now, so the controls must not tell them back.</summary>
     public static int Quiet;
+    /// <summary>The control that has the focus for the library.</summary>
+    public static Node? Wants;
 
     public static Node? Find(ulong id) => nodes.GetValueOrDefault(id);
     public static IEnumerable<Node> All => nodes.Values;

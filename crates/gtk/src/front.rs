@@ -275,7 +275,16 @@ pub fn event(id: u64, name: &str, v: &Json) -> bool {
                 Some(c) => Key::from_char(c),
                 None => Key(f(v, "key") as u32),
             };
-            return input::key(win, key, ModifierType(f(v, "mods") as u32), v["late"] == true);
+            let m = ModifierType(f(v, "mods") as u32);
+            if input::key(win, key, m, v["late"] == true) {
+                return true;
+            }
+            // A letter that came to the window and not to the field of the view goes into the text all the same.
+            let c = v["char"].as_str().filter(|_| v["late"].is_null() && !m.intersects(ModifierType::CONTROL_MASK | ModifierType::ALT_MASK));
+            let im = win.focus_now().and_then(|w| w.attached::<input::IMMulticontext>("im"));
+            let (Some(c), Some(im)) = (c, im) else { return false };
+            im.emit("commit", &[c.to_value()]);
+            return true;
         }
         "commit" => {
             if let Some(im) = w.attached::<input::IMMulticontext>("im") {

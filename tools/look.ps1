@@ -183,9 +183,31 @@ function Copy-File([string]$from, [string]$name) { $to = Join-Path $work $name; 
 function Text-Of([string]$file, [string]$as = 'txt') {
     $out = Join-Path $work ('out-' + [Guid]::NewGuid().ToString('N'))
     [void](New-Item -ItemType Directory $out)
-    & $cli --convert-to $as --outdir $out $file 2>&1 | Out-Null
+    # PowerShell 5 makes an error of every line on the error output.
+    $was = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
+    & $cli --convert-to $as --out-dir $out $file 2>&1 | ForEach-Object { "$_" } | Out-Null
+    $ErrorActionPreference = $was
     $f = Get-ChildItem $out | Select-Object -First 1
     if ($f) { [System.IO.File]::ReadAllText($f.FullName) } else { '' }
+}
+# Looks for words in the parts of a docx, xlsx or pptx file.
+function Zip-Has([string]$file, [string]$words) {
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    $z = [System.IO.Compression.ZipFile]::OpenRead($file)
+    try {
+        foreach ($e in $z.Entries) {
+            if ($e.FullName -notmatch '\.xml$') { continue }
+            $r = New-Object System.IO.StreamReader $e.Open()
+            $t = $r.ReadToEnd() -replace '<[^>]+>', ''
+            $r.Dispose()
+            if ($t.Contains($words)) { return $true }
+        }
+    } finally { $z.Dispose() }
+    $false
+}
+function Focused([string]$when) {
+    $e = $AE::FocusedElement
+    if ($e) { Write-Output "focus $when`: $($e.Current.ControlType.ProgrammaticName) $($e.Current.ClassName) '$($e.Current.Name)' $($e.Current.BoundingRectangle)" } else { Write-Output "focus $when`: none" }
 }
 function Part([string]$name, [scriptblock]$do) {
     if ($Only.Count -and $Only -notcontains $name) { return }

@@ -65,6 +65,9 @@ sealed partial class BoxPanel : Panel
 
     protected override Size MeasureOverride(Size room)
     {
+        // A part that is not seen must be measured once too, or nobody says when it comes back.
+        foreach (var c in Children)
+            if (c.Visibility != Visibility.Visible) c.Measure(room);
         var l = Seen();
         last = Lengths(l, Along(room), Across(room), true);
         double along = Gap * Math.Max(0, l.Count - 1), across = 0;
@@ -103,6 +106,8 @@ sealed partial class FlowPanel : Panel
 
     protected override Size MeasureOverride(Size room)
     {
+        foreach (var c in Children)
+            if (c.Visibility != Visibility.Visible) c.Measure(room);
         var l = Children.Where(c => c.Visibility == Visibility.Visible).ToList();
         if (l.Count == 0) return new Size(0, 0);
         foreach (var c in l) c.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
@@ -153,19 +158,48 @@ sealed partial class ClampPanel : Panel
     }
 }
 
+/// <summary>A picture that is as large as its place, and asks for no room by itself.</summary>
+sealed partial class BackPanel : Panel
+{
+    protected override Size MeasureOverride(Size room)
+    {
+        foreach (var c in Children) c.Measure(new Size(0, 0));
+        return new Size(0, 0);
+    }
+
+    protected override Size ArrangeOverride(Size room)
+    {
+        foreach (FrameworkElement c in Children)
+        {
+            (c.Width, c.Height) = (room.Width, room.Height);
+            c.Arrange(new Rect(0, 0, room.Width, room.Height));
+        }
+        return room;
+    }
+}
+
 /// <summary>One part that fills the panel, and others over it at places that the library gives.</summary>
 sealed partial class OverPanel : Panel
 {
     /// <summary>The place of a part for its own size and the size of all; null: it says its place by its alignment.</summary>
     public Func<UIElement, Size, Size, Rect?> At = (_, _, _) => null;
+    readonly Dictionary<UIElement, Rect> places = [];
 
     protected override Size MeasureOverride(Size room)
     {
         var s = new Size(0, 0);
         for (var i = 0; i < Children.Count; i++)
         {
-            Children[i].Measure(i == 0 ? room : new Size(room.Width, double.PositiveInfinity));
-            if (i == 0) s = Children[i].DesiredSize;
+            var c = Children[i];
+            c.Measure(i == 0 ? room : new Size(room.Width, double.PositiveInfinity));
+            if (i == 0) s = c.DesiredSize;
+            // The place is asked for here: a new measure while the parts get their places would start all of it again.
+            else if (c.Visibility == Visibility.Visible && !double.IsInfinity(room.Width) && !double.IsInfinity(room.Height) && At(c, c.DesiredSize, room) is { } p)
+            {
+                c.Measure(new Size(p.Width, p.Height));
+                places[c] = p;
+            }
+            else places.Remove(c);
         }
         return s;
     }
@@ -175,8 +209,7 @@ sealed partial class OverPanel : Panel
         for (var i = 0; i < Children.Count; i++)
         {
             var c = Children[i];
-            var r = i > 0 && c.Visibility == Visibility.Visible ? At(c, c.DesiredSize, room) : null;
-            if (r is { } p && (Math.Abs(p.Width - c.DesiredSize.Width) > 0.5 || Math.Abs(p.Height - c.DesiredSize.Height) > 0.5)) c.Measure(new Size(p.Width, p.Height));
+            Rect? r = i > 0 && c.Visibility == Visibility.Visible ? places.TryGetValue(c, out var p) ? p : At(c, c.DesiredSize, room) : null;
             c.Arrange(r ?? new Rect(0, 0, room.Width, room.Height));
         }
         return room;

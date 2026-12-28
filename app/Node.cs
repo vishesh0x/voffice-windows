@@ -67,6 +67,8 @@ abstract class Node
     public IEnumerable<Node> KidsAt(string slot) => Kids.Where(k => k.Slot == slot).Select(k => k.It);
     public bool Has(string c) => (" " + Text("classes") + " ").Contains(" " + c + " ");
     public bool Visible => Flag("visible", true);
+    /// <summary>The words in it, for screen readers.</summary>
+    public string Words => string.Join(", ", new[] { Text("label") ?? Text("title") }.Concat(Kids.Where(k => k.Slot != "popover").Select(k => k.It.Words)).Where(w => !string.IsNullOrEmpty(w)));
 
     public void Begin(JsonElement v)
     {
@@ -126,6 +128,8 @@ abstract class Node
     public virtual void PartChanged(Node part) => (el as Panel)?.InvalidateMeasure();
     /// <summary>What the classes say about the look.</summary>
     protected virtual void Style() => Look.Apply(this, El0);
+    /// <summary>The colours are other ones now.</summary>
+    public void Again() => Style();
     public virtual void Redraw() { }
     /// <summary>It is no part of anything now, but it can come back.</summary>
     protected virtual void Left() { }

@@ -135,7 +135,8 @@ sealed class ListNode : Node
         list.ItemClick += (_, e) =>
         {
             // The row is chosen first, as with a click in the library.
-            if (Row(e.ClickedItem) is { } r) r.Send("click");
+            // What was clicked is the content of the row.
+            if (Rows.FirstOrDefault(x => x == e.ClickedItem as Node || x.Shown && ReferenceEquals(x.El, e.ClickedItem) || Row(e.ClickedItem) == x) is { } r) r.Send("click");
         };
         list.SelectionChanged += (_, _) =>
         {
@@ -194,7 +195,7 @@ sealed class ListNode : Node
         Detach(r.El);
         i.Content = r.El;
         i.IsEnabled = r.Flag("sensitive", true);
-        if (r.Text("a-label") is { } n) AutomationProperties.SetName(i, n);
+        AutomationProperties.SetName(i, r.Text("a-label") ?? r.Words);
         if (r.Text("tooltip") is { } t) ToolTipService.SetToolTip(i, t);
         return i;
     }

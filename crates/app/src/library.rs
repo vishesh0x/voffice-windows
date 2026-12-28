@@ -123,6 +123,8 @@ pub fn refresh() {
 pub fn short_folder(p: &Path) -> String {
     match p.strip_prefix(glib::home_dir()) {
         Ok(r) if r.as_os_str().is_empty() => t("Home").into_owned(),
+        // Explorer shows no ~, so the folders of the person start with their own names.
+        Ok(r) if cfg!(windows) => r.display().to_string(),
         Ok(r) => format!("~/{}", r.display()),
         Err(_) => p.display().to_string(),
     }

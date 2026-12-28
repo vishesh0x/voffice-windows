@@ -8,8 +8,9 @@ Part 'home' {
     Press 'Main menu'
     Shot 'home-menu'
     Keys '{ESC}'
-    Press 'New' 'Text'
+    Press 'New' 'ListItem'
     Shot 'home-new'
+    Press 'Recent' 'ListItem'
     Keys '^,' 900
     Shot 'settings'
     Keys '{ESC}'
@@ -23,6 +24,7 @@ Part 'word' {
     Nameless
     $v = (View).Current.BoundingRectangle
     Click ($v.X + $v.Width / 2) ($v.Y + $v.Height * 0.45)
+    Focused 'in the document'
     Keys '{HOME}Typed-on-Windows {+}1 '
     Check 'a screen reader gets the new text' ((Reads) -match 'Typed-on-Windows \+1')
     Shot 'word-typed'
@@ -61,11 +63,15 @@ Part 'sheet' {
     Nameless
     $v = (View).Current.BoundingRectangle
     Keys '^{HOME}{DOWN}{DOWN}{RIGHT}'
-    Keys 'Windows person{ENTER}' 700
+    Focused 'in the sheet'
+    Keys 'Windows person' 700
+    Focused 'in the cell'
+    Shot 'sheet-cell'
+    Keys '{ENTER}' 700
     Keys '{RIGHT}{RIGHT}{RIGHT}{RIGHT}'
-    Keys '=SUM(D2:D' 700
+    Keys '=SUM{(}D2:D' 700
     Shot 'sheet-formula'
-    Keys '5){ENTER}' 900
+    Keys '5{)}{ENTER}' 900
     Shot 'sheet-typed'
     # A block of cells with the mouse, then the menu.
     Drag ($v.X + 120) ($v.Y + 120) ($v.X + 420) ($v.Y + 260)
@@ -78,7 +84,7 @@ Part 'sheet' {
     $before = (Get-Item $f).LastWriteTimeUtc
     Keys '^s' 2500
     Check 'the sheet was written' ((Get-Item $f).LastWriteTimeUtc -ne $before)
-    Check 'the typed cell is in the file' ((Text-Of $f 'csv') -match 'Windows person')
+    Check 'the typed cell is in the file' (Zip-Has $f 'Windows person')
 }
 
 Part 'slides' {
@@ -97,7 +103,7 @@ Part 'slides' {
     $before = (Get-Item $f).LastWriteTimeUtc
     Keys '^s' 2500
     Check 'the slides were written' ((Get-Item $f).LastWriteTimeUtc -ne $before)
-    Check 'the typed words are on the slide' ((Text-Of $f) -match 'on Windows')
+    Check 'the typed words are on the slide' (Zip-Has $f 'on Windows')
     Keys '{F5}' 2500
     Shot 'slides-show' -Whole
     Keys '{RIGHT}{RIGHT}' 1500
@@ -113,7 +119,7 @@ Part 'pdf' {
     $v = (View).Current.BoundingRectangle
     Drag ($v.X + 200) ($v.Y + 120) ($v.X + 480) ($v.Y + 240)
     Shot 'pdf-select'
-    Press 'Pen'
+    Press 'Draw'
     Drag ($v.X + 120) ($v.Y + 300) ($v.X + 360) ($v.Y + 420)
     Shot 'pdf-pen'
     To ($v.X + $v.Width / 2) ($v.Y + $v.Height / 2)

@@ -53,7 +53,7 @@ sealed partial class CanvasNode : Node
         }
         grid = new Grid();
         foreach (var e in new UIElement[] { panel, right, bottom }) grid.Children.Add(e);
-        host = new Host(this) { Content = grid, IsTabStop = false, UseSystemFocusVisuals = true, FocusVisualMargin = new Thickness(2) };
+        host = new Host(this) { Content = grid, IsTabStop = false, UseSystemFocusVisuals = false };
         panel.SizeChanged += (_, e) =>
         {
             Send("size", new JsonObject { ["w"] = e.NewSize.Width, ["h"] = e.NewSize.Height });
@@ -64,6 +64,9 @@ sealed partial class CanvasNode : Node
         Listen();
         return host;
     }
+
+    /// <summary>The desk under the pages.</summary>
+    protected override void Style() => grid.Background = Look.Up(this, "show") ? new SolidColorBrush(Microsoft.UI.Colors.Black) : Look.Up(this, "presenter") ? new SolidColorBrush(Look.Hex(0x1C1A18)) : Look.Brush("desk");
 
     // ------------------------------------------------------------ drawing
 
@@ -230,6 +233,8 @@ sealed partial class CanvasNode : Node
             if (e.Pointer.PointerDeviceType == PointerDeviceType.Touch) return;
             Send("release", Pointer.At(e.GetCurrentPoint(panel).Position, e.KeyModifiers));
             panel.ReleasePointerCapture(e.Pointer);
+            // WinUI gives the focus to another control when the one under the pointer cannot have it.
+            if (Link.Wants == this && !HasFocus) panel.DispatcherQueue.TryEnqueue(Focus);
         };
         panel.PointerCaptureLost += (_, e) =>
         {
