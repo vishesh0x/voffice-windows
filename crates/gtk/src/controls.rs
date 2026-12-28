@@ -52,6 +52,7 @@ crate::class! {
     NavigationSplitView: Widget;
     NavigationPage: Widget;
     Clamp: Widget;
+    BreakpointBin: Widget;
     Banner: Widget;
     StatusPage: Widget;
     PreferencesPage: Widget;
@@ -114,7 +115,7 @@ macro_rules! starts {
 }
 starts! { Box Button ToggleButton CheckButton MenuButton Label Image Picture Entry SearchEntry PasswordEntry ScrolledWindow ListBox ListBoxRow FlowBox
     FlowBoxChild Grid Overlay StackSwitcher Paned Popover Revealer Spinner Frame CenterBox DrawingArea Window ApplicationWindow HeaderBar ToolbarView
-    OverlaySplitView NavigationSplitView Clamp Banner StatusPage PreferencesGroup ActionRow SwitchRow ComboRow EntryRow PasswordEntryRow ExpanderRow SplitButton
+    OverlaySplitView NavigationSplitView Clamp BreakpointBin Banner StatusPage PreferencesGroup ActionRow SwitchRow ComboRow EntryRow PasswordEntryRow ExpanderRow SplitButton
     ButtonContent Application }
 
 macro_rules! news {
@@ -192,6 +193,7 @@ props! {
     OverlaySplitView { content set_content "child" kid; sidebar set_sidebar "side" kid; shows_sidebar set_show_sidebar "side-shown" bool; is_collapsed set_collapsed "collapsed" bool; }
     NavigationSplitView { is_collapsed set_collapsed "collapsed" bool; shows_content set_show_content "content-shown" bool; }
     Clamp { child set_child "child" kid; }
+    BreakpointBin { child set_child "child" kid; }
     Banner { title set_title "title" text; button_label set_button_label "button" maybe; is_revealed set_revealed "revealed" bool; }
     StatusPage { title set_title "title" text; description set_description "description" maybe; child set_child "child" kid; icon_name set_icon_name "icon" maybe; }
     PreferencesPage { title set_title "title" text; }
@@ -1042,6 +1044,11 @@ impl Window {
         self.kids().into_iter().rev().find_map(|k| k.downcast::<crate::dialogs::Dialog>().ok())
     }
 }
+impl BreakpointBin {
+    pub fn add_breakpoint(&self, b: Breakpoint) {
+        self.part("breaks", || RefCell::new(Vec::<Breakpoint>::new())).borrow_mut().push(b);
+    }
+}
 impl ApplicationWindow {
     pub fn add_breakpoint(&self, b: Breakpoint) {
         self.part("breaks", || RefCell::new(Vec::<Breakpoint>::new())).borrow_mut().push(b);
@@ -1406,7 +1413,7 @@ impl Breakpoint {
 }
 
 /// Only the last breakpoint that fits counts, as in libadwaita.
-pub(crate) fn breakpoints(w: &Window, width: f64, height: f64) {
+pub(crate) fn breakpoints(w: &Widget, width: f64, height: f64) {
     let Some(l) = w.attached::<RefCell<Vec<Breakpoint>>>("breaks") else { return };
     let l = l.borrow();
     let now = l.iter().rposition(|b| b.fits(width, height));

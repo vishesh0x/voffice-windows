@@ -435,9 +435,6 @@ sealed partial class PanedNode : Node
         (start, end) = (new Border(), new Border());
         grip = new Grip { Content = new Border { Background = Look.Brush("rule") }, IsTabStop = true, UseSystemFocusVisuals = true };
         AutomationProperties.SetName(grip, "Size of the two parts");
-        Look.Cursor(grip, Down ? "row-resize" : "col-resize");
-        ((Border)grip.Content).Margin = Down ? new Thickness(0, 3, 0, 3) : new Thickness(3, 0, 3, 0);
-        grip.ManipulationMode = Down ? ManipulationModes.TranslateY : ManipulationModes.TranslateX;
         grip.ManipulationStarted += (_, _) => (from, size) = (Now, 0);
         grip.ManipulationDelta += (_, e) => Move(from + (size += Down ? e.Delta.Translation.Y : e.Delta.Translation.X));
         grip.KeyDown += (_, e) =>
@@ -448,25 +445,33 @@ sealed partial class PanedNode : Node
             Move(Now + by);
         };
         grid = new Grid();
-        if (Down)
-        {
-            for (var i = 0; i < 3; i++) grid.RowDefinitions.Add(new RowDefinition());
-            grid.RowDefinitions[1].Height = new GridLength(7);
-            Grid.SetRow(grip, 1);
-            Grid.SetRow(end, 2);
-        }
-        else
-        {
-            for (var i = 0; i < 3; i++) grid.ColumnDefinitions.Add(new ColumnDefinition());
-            grid.ColumnDefinitions[1].Width = new GridLength(7);
-            Grid.SetColumn(grip, 1);
-            Grid.SetColumn(end, 2);
-        }
         grid.Children.Add(start);
         grid.Children.Add(end);
         grid.Children.Add(grip);
         grid.SizeChanged += (_, _) => Lengths();
+        Turn();
         return grid;
+    }
+
+    /// <summary>The parts are beside each other, or one is above the other.</summary>
+    void Turn()
+    {
+        Look.Cursor(grip, Down ? "row-resize" : "col-resize");
+        ((Border)grip.Content).Margin = Down ? new Thickness(0, 3, 0, 3) : new Thickness(3, 0, 3, 0);
+        grip.ManipulationMode = Down ? ManipulationModes.TranslateY : ManipulationModes.TranslateX;
+        grid.RowDefinitions.Clear();
+        grid.ColumnDefinitions.Clear();
+        for (var i = 0; i < 3; i++)
+        {
+            if (Down) grid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(i == 1 ? 7 : 1, i == 1 ? GridUnitType.Pixel : GridUnitType.Star) });
+            else grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(i == 1 ? 7 : 1, i == 1 ? GridUnitType.Pixel : GridUnitType.Star) });
+        }
+        foreach (var (e, at) in new (FrameworkElement, int)[] { (grip, 1), (end, 2) })
+        {
+            Grid.SetRow(e, Down ? at : 0);
+            Grid.SetColumn(e, Down ? 0 : at);
+        }
+        wasMoved = false;
     }
 
     double All => Math.Max(0, (Down ? grid.ActualHeight : grid.ActualWidth) - 7);
@@ -504,8 +509,9 @@ sealed partial class PanedNode : Node
 
     protected override void Set(string name)
     {
-        if (name == "position") Lengths();
-        else if (name is not ("orientation" or "start-grows" or "end-grows" or "start-shrinks" or "end-shrinks" or "wide")) Common(name);
+        if (name == "orientation") Turn();
+        if (name is "position" or "orientation") Lengths();
+        else if (name is not ( "start-grows" or "end-grows" or "start-shrinks" or "end-shrinks" or "wide")) Common(name);
     }
 
     protected override void Place()
@@ -649,7 +655,13 @@ sealed class ClampNode : Node
 {
     ClampPanel panel = null!;
 
-    protected override FrameworkElement Make() => panel = new ClampPanel();
+    protected override FrameworkElement Make()
+    {
+        panel = new ClampPanel();
+        // The library changes the parts for a small size.
+        if (Class == "BreakpointBin") panel.SizeChanged += (_, e) => Send("size", new JsonObject { ["w"] = e.NewSize.Width, ["h"] = e.NewSize.Height });
+        return panel;
+    }
 
     protected override void Set(string name)
     {

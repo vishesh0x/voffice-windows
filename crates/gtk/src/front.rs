@@ -101,9 +101,7 @@ pub(crate) fn sized(w: &Widget, width: f64, height: f64) {
     if old == (width, height) {
         return;
     }
-    if let Some(win) = w.downcast_ref::<Window>() {
-        breakpoints(win, width, height);
-    }
+    breakpoints(w, width, height);
     if let Some(c) = w.downcast_ref::<Canvas>() {
         c.sized(width, height);
         c.queue_draw();

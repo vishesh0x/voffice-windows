@@ -168,6 +168,7 @@ static class Look
             b.Shadow = new ThemeShadow();
             b.Translation = new global::System.Numerics.Vector3(0, 0, 16);
         }
+        if (n.Has("side-list")) (b.BorderBrush, b.BorderThickness) = (Brush("rule"), new Thickness(0, 0, 1, 0));
         if (n.Has("format-bar")) b.Padding = T(8, Up(n, "low") ? 1 : 4);
         if (n.Has("left-bar")) (b.Background, b.Padding, b.BorderBrush, b.BorderThickness) = (Brush("red-wash"), T(12, 6), Brush("rule"), new Thickness(0, 0, 0, 1));
         if (n.Has("folio-bar")) (b.Padding, b.BorderBrush, b.BorderThickness, b.MinHeight) = (T(10, 2), Brush("rule"), new Thickness(0, 1, 0, 0), 34);

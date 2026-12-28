@@ -44,7 +44,7 @@ static class Kinds
             "Separator" => new LineNode { Id = id, Class = kind },
             "Spinner" => new SpinnerNode { Id = id, Class = kind },
             "CenterBox" => new CenterNode { Id = id, Class = kind },
-            "Clamp" => new ClampNode { Id = id, Class = kind },
+            "Clamp" or "BreakpointBin" => new ClampNode { Id = id, Class = kind },
             "ButtonContent" => new ButtonContentNode { Id = id, Class = kind },
             "Canvas" => new CanvasNode { Id = id, Class = kind },
             "Window" or "ApplicationWindow" => new WindowNode { Id = id, Class = kind },
@@ -108,7 +108,7 @@ sealed class BoxNode : Node
     {
         var asked = n.Num(down ? "height-request" : "width-request");
         if (n.Class == "ScrolledWindow") return Math.Max(asked, down ? Math.Max(n.Num("min-height"), 40) : 40);
-        if (n.Class == "Canvas" || n.Class == "Overlay" || n.Class == "Stack" || n.Class == "Paned" || n.Class == "Clamp") return Math.Max(asked, 40);
+        if (n.Class == "Canvas" || n.Class == "Overlay" || n.Class == "Stack" || n.Class == "Paned" || n.Class is "Clamp" or "BreakpointBin") return Math.Max(asked, 40);
         if (!down)
         {
             if (n.Class == "Label" && (n.Text("ellipsize") is not (null or "none") || n.Flag("wrap"))) return 30;

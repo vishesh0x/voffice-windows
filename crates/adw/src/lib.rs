@@ -2,9 +2,12 @@
 
 pub use gtk::dialogs::{AboutDialog, AlertDialog, Dialog, PreferencesDialog, ResponseAppearance};
 pub use gtk::{
-    ActionRow, Application, ApplicationWindow, Banner, Breakpoint, CallbackAnimationTarget, Easing, TimedAnimation, BreakpointCondition, BreakpointConditionLengthType, ButtonContent, Clamp, ColorScheme, ComboRow, EntryRow, ExpanderRow, HeaderBar,
-    LengthUnit, NavigationPage, NavigationSplitView, OverlaySplitView, PasswordEntryRow, PreferencesGroup, PreferencesPage, PreferencesRow, SpinRow, SplitButton, StatusPage, StyleManager,
-    SwitchRow, ToolbarStyle, ToolbarView, WindowTitle,
+    ActionRow, Application, ApplicationWindow, Banner, Breakpoint, BreakpointBin,
+    BreakpointCondition, BreakpointConditionLengthType, ButtonContent, CallbackAnimationTarget,
+    Clamp, ColorScheme, ComboRow, Easing, EntryRow, ExpanderRow, HeaderBar, LengthUnit,
+    NavigationPage, NavigationSplitView, OverlaySplitView, PasswordEntryRow, PreferencesGroup,
+    PreferencesPage, PreferencesRow, SpinRow, SplitButton, StatusPage, StyleManager, SwitchRow,
+    TimedAnimation, ToolbarStyle, ToolbarView, WindowTitle,
 };
 /// A window with its own parts.
 pub type Window = gtk::ApplicationWindow;
