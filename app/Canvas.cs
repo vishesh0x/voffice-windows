@@ -23,8 +23,14 @@ sealed partial class CanvasNode : Node
     }
 
     /// <summary>A field that nobody sees, at the place of the caret. Windows writes into it, and its text goes to the library.</summary>
-    sealed partial class Ink(CanvasNode node) : TextBox
+    sealed partial class Ink : TextBox
     {
+        readonly CanvasNode node;
+        public Ink(CanvasNode n)
+        {
+            node = n;
+            DefaultStyleKey = typeof(TextBox);
+        }
         protected override AutomationPeer OnCreateAutomationPeer() => new ReaderPeer(this, node);
     }
 
@@ -303,7 +309,7 @@ sealed partial class CanvasNode : Node
     void MakeInk()
     {
         host.IsTabStop = false;
-        ink = new Ink(this) { Opacity = 0, IsHitTestVisible = false, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top, Width = 24, MinWidth = 0, MinHeight = 0, Height = 24, Padding = new Thickness(0), BorderThickness = new Thickness(0), IsSpellCheckEnabled = false, IsTextPredictionEnabled = false, AcceptsReturn = false, ContextFlyout = null, UseSystemFocusVisuals = false };
+        ink = new Ink(this) { Opacity = 0.01, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top, Width = 24, MinWidth = 0, MinHeight = 0, Height = 24, Padding = new Thickness(0), BorderThickness = new Thickness(0), IsSpellCheckEnabled = false, IsTextPredictionEnabled = false, AcceptsReturn = false, ContextFlyout = null, UseSystemFocusVisuals = false };
         AutomationProperties.SetName(ink, Text("a-label") ?? "");
         ink.TextCompositionStarted += (_, _) =>
         {
@@ -321,15 +327,27 @@ sealed partial class CanvasNode : Node
             Log.Trace($"ink text '{ink.Text}' composing {composing} quiet {Link.Quiet}");
             Written();
         };
-        ink.GotFocus += (_, _) => Log.Trace($"ink has the focus, {ink.FocusState}, read-only {ink.IsReadOnly}, on {ink.IsEnabled}");
+        ink.BeforeTextChanging += (_, _) => coming++;
+        ink.GotFocus += (_, _) => Log.Trace($"ink has the focus, {ink.FocusState}, parts {VisualTreeHelper.GetChildrenCount(ink)}, {ink.ActualWidth}x{ink.ActualHeight}");
         ink.LostFocus += (_, _) => Log.Trace("ink lost the focus");
-        ink.AddHandler(UIElement.CharacterReceivedEvent, new TypedEventHandler<UIElement, CharacterReceivedRoutedEventArgs>((_, e) => Log.Trace($"ink letter '{e.Character}' {e.Handled}")), true);
+        ink.AddHandler(UIElement.CharacterReceivedEvent, new TypedEventHandler<UIElement, CharacterReceivedRoutedEventArgs>((_, e) =>
+        {
+            Log.Trace($"ink letter '{e.Character}' {e.Handled}");
+            if (e.Character < ' ' || e.Character == 127) return;
+            var (letter, was) = (e.Character.ToString(), coming);
+            // The field writes the letter itself. If it did not, the letter goes to the library on its own.
+            ink.DispatcherQueue.TryEnqueue(() =>
+            {
+                if (coming == was && !composing) Send("commit", new JsonObject { ["text"] = letter });
+            });
+        }), true);
         ink.AddHandler(UIElement.KeyDownEvent, new KeyEventHandler((_, e) => Log.Trace($"ink key {e.Key} {e.Handled}")), true);
         grid.Children.Insert(0, ink);
         void Later() => ink.DispatcherQueue.TryEnqueue(Written);
     }
 
     string before = "";
+    int coming;
 
     void Written()
     {
