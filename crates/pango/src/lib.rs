@@ -10,6 +10,8 @@ pub mod glib;
 mod layout;
 mod line;
 mod shape;
+#[cfg(windows)]
+mod system;
 
 pub use attrs::*;
 pub use fonts::{add_font_data, add_font_file, families, font_with, has_family, Face, FontMetrics};

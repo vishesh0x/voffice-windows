@@ -45,7 +45,8 @@ if ($Zip) {
     $t = Join-Path $env:TEMP 'voffice-portable'
     if (Test-Path $t) { Remove-Item -Recurse -Force $t }
     Expand-Archive (Resolve-Path $Zip).Path $t
-    $a = Start-Process "$t\Voffice\Voffice.exe" -PassThru
+    Set-Content "$t\a note.txt" 'one line'
+    $a = Start-Process "$t\Voffice\Voffice.exe" -ArgumentList "`"$t\a note.txt`"" -PassThru
     for ($k = 0; $k -lt 60 -and $a.MainWindowHandle -eq 0 -and -not $a.HasExited; $k++) { Start-Sleep -Milliseconds 500; $a.Refresh() }
     Check 'the portable program opens a window' ($a.MainWindowHandle -ne 0)
     Start-Sleep 2

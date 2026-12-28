@@ -2638,6 +2638,8 @@ dependencies = [
  "skrifa 0.50.0",
  "unicode-bidi",
  "voffice-cairo",
+ "windows",
+ "windows-core",
 ]
 
 [[package]]

@@ -254,6 +254,16 @@ pub(crate) fn set_of(d: &FontDescription) -> Rc<FontSet> {
     })
 }
 
+/// The families that can have a letter which the fonts of its script do not have.
+#[cfg(windows)]
+fn others(c: char, _: Option<&mut Collection>) -> Vec<String> {
+    crate::system::family_for(c).into_iter().collect()
+}
+#[cfg(not(windows))]
+fn others(_: char, all: Option<&mut Collection>) -> Vec<String> {
+    all.map(|c| c.family_names().map(str::to_string).collect()).unwrap_or_default()
+}
+
 impl FontSet {
     /// The font that gives the lines their height where there is no letter.
     pub fn first(&self) -> Option<Rc<Face>> {
@@ -293,25 +303,19 @@ impl FontSet {
                 };
                 m.query([], self.at, script.map(Script::from_bytes), &mut look);
             }
-            if hit.is_none() {
-                let names = ["Segoe UI", "Segoe UI Symbol", "Segoe UI Historic", "Cambria Math", "Nirmala UI", "Microsoft YaHei", "Yu Gothic", "Malgun Gothic", "Leelawadee UI", "Ebrima", "Gadugi", "DejaVu Sans"];
-                m.query(names.map(Into::into), self.at, None, |f| {
-                    let has = f.charmap().is_some_and(|m| m.map(c).is_some_and(|g| g != 0));
-                    if has {
-                        hit = Some(f.clone());
-                    }
-                    has
-                });
-            }
             if hit.is_none() && !c.is_control() && !matches!(c, '\u{E000}'..='\u{F8FF}') {
-                let names: Vec<String> = m.all.as_mut().map(|c| c.family_names().map(str::to_string).collect()).unwrap_or_default();
-                m.query(names.iter().map(|n| n.as_str().into()), self.at, None, |f| {
-                    let has = f.charmap().is_some_and(|m| m.map(c).is_some_and(|g| g != 0));
-                    if has {
-                        hit = Some(f.clone());
+                for name in others(c, m.all.as_mut()) {
+                    m.query([name.as_str().into()], self.at, None, |f| {
+                        let has = f.charmap().is_some_and(|m| m.map(c).is_some_and(|g| g != 0));
+                        if has {
+                            hit = Some(f.clone());
+                        }
+                        has
+                    });
+                    if hit.is_some() {
+                        break;
                     }
-                    has
-                });
+                }
             }
             hit.and_then(|f| m.face(&f))
         });

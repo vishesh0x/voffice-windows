@@ -18,5 +18,9 @@ icu_segmenter = "2.4"
 icu_properties = "2.3"
 unicode-bidi = "0.3"
 
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.62", features = ["Win32_Graphics_DirectWrite"] }
+windows-core = "0.62"
+
 [lints]
 workspace = true

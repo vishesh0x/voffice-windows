@@ -94,6 +94,7 @@ Part 'sheet' {
 }
 
 Part 'slides' {
+    $env:VOFFICE_TRACE = '1'
     $f = Copy-File 'complex\complex.pptx' 'complex.pptx'
     Start-Voffice @($f)
     Shot 'slides'
@@ -101,6 +102,8 @@ Part 'slides' {
     $v = (View).Current.BoundingRectangle
     Click ($v.X + $v.Width / 2) ($v.Y + $v.Height * 0.42) -Times 2
     Keys '{END} on Windows' 700
+    Trace
+    $env:VOFFICE_TRACE = $null
     Shot 'slides-typed'
     Keys '{ESC}{ESC}'
     Keys '^m' 900
