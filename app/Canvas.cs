@@ -101,6 +101,8 @@ sealed partial class CanvasNode : Node
     {
         if (!host.IsLoaded || panel.ActualWidth < 1 || panel.ActualHeight < 1 || host.XamlRoot is null) return;
         var k = host.XamlRoot.RasterizationScale;
+        var t0 = Environment.TickCount64;
+        using var end = new Slow(t0);
         if (!broken && Core.Show(Id, ((WinRT.IWinRTObject)panel).NativeObject.ThisPtr, k)) return;
         // No Direct3D here: a picture that the processor draws.
         broken = true;
@@ -110,6 +112,14 @@ sealed partial class CanvasNode : Node
             grid.Children.Insert(1, soft);
         }
         soft.Source = Kinds.Source(Core.Canvas(Id, k));
+    }
+
+    readonly struct Slow(long from) : IDisposable
+    {
+        public void Dispose()
+        {
+            if (Environment.TickCount64 - from > 100) Log.Trace($"slow: {Environment.TickCount64 - from} ms for a frame");
+        }
     }
 
     void Stop()
@@ -322,46 +332,75 @@ sealed partial class CanvasNode : Node
             composing = false;
             Later();
         };
-        ink.TextChanged += (_, _) =>
-        {
-            Log.Trace($"ink text '{ink.Text}' composing {composing} quiet {Link.Quiet}");
-            Written();
-        };
-        ink.BeforeTextChanging += (_, _) => coming++;
-        ink.GotFocus += (_, _) => Log.Trace($"ink has the focus, {ink.FocusState}, parts {VisualTreeHelper.GetChildrenCount(ink)}, {ink.ActualWidth}x{ink.ActualHeight}");
-        ink.LostFocus += (_, _) => Log.Trace("ink lost the focus");
-        ink.AddHandler(UIElement.CharacterReceivedEvent, new TypedEventHandler<UIElement, CharacterReceivedRoutedEventArgs>((_, e) =>
-        {
-            Log.Trace($"ink letter '{e.Character}' {e.Handled}");
-            if (e.Character < ' ' || e.Character == 127) return;
-            var (letter, was) = (e.Character.ToString(), coming);
-            // The field writes the letter itself. If it did not, the letter goes to the library on its own.
-            ink.DispatcherQueue.TryEnqueue(() =>
-            {
-                if (coming == was && !composing) Send("commit", new JsonObject { ["text"] = letter });
-            });
-        }), true);
-        ink.AddHandler(UIElement.KeyDownEvent, new KeyEventHandler((_, e) => Log.Trace($"ink key {e.Key} {e.Handled}")), true);
+        ink.TextChanged += (_, _) => Written();
+        ink.LostFocus += (_, _) => Empty();
+        ink.AddHandler(UIElement.CharacterReceivedEvent, new TypedEventHandler<UIElement, CharacterReceivedRoutedEventArgs>((_, e) => Letter(e.Character)), true);
         grid.Children.Insert(0, ink);
         void Later() => ink.DispatcherQueue.TryEnqueue(Written);
     }
 
-    string before = "";
-    int coming;
+    /// <summary>The text of the field that the library has already. The field keeps its text, because input methods look back at it.</summary>
+    string held = "", before = "";
+    /// <summary>Letters of keys that the field did not write yet.</summary>
+    readonly List<Waits> waiting = [];
+    sealed class Waits(char c) { public readonly char C = c; }
+    int given;
+    long gave;
 
     void Written()
     {
-        if (ink is null || Quiet) return;
+        if (ink is null) return;
         var t = ink.Text;
+        var same = 0;
+        while (same < t.Length && same < held.Length && t[same] == held[same]) same++;
+        var add = t[same..];
         if (composing)
         {
-            if (t != before) Send("preedit", new JsonObject { ["text"] = before = t });
+            if (add != before) Send("preedit", new JsonObject { ["text"] = before = add });
             return;
         }
-        before = "";
-        if (t.Length == 0) return;
-        ink.Text = "";
-        Send("commit", new JsonObject { ["text"] = Chars.Plain(t) });
+        foreach (var c in add)
+            if (waiting.FirstOrDefault(w => w.C == c) is { } w) waiting.Remove(w);
+        (before, held) = ("", t);
+        // Letters that went on their own way are not new.
+        var skip = Math.Min(given, add.Length);
+        given -= skip;
+        add = Chars.Plain(add[skip..]);
+        if (add.Length > 0) Commit(add);
+    }
+
+    void Commit(string t)
+    {
+        Log.Trace($"text '{t}'");
+        Send("commit", new JsonObject { ["text"] = t });
+    }
+
+    /// <summary>A key gave a letter. The field writes it a moment later; when it does not, the letter goes to the library on its own.</summary>
+    void Letter(char c)
+    {
+        if (c < ' ' || c == 127 || ink is null) return;
+        if (Environment.TickCount64 - gave > 300) given = 0;
+        if (held.Length > 400 && !composing) Empty();
+        var letter = new Waits(c);
+        waiting.Add(letter);
+        var wait = ink.DispatcherQueue.CreateTimer();
+        wait.Interval = TimeSpan.FromMilliseconds(60);
+        wait.IsRepeating = false;
+        wait.Tick += (_, _) =>
+        {
+            if (!waiting.Remove(letter) || composing) return;
+            Log.Trace("the field did not write");
+            given++;
+            gave = Environment.TickCount64;
+            Commit(c.ToString());
+        };
+        wait.Start();
+    }
+
+    void Empty()
+    {
+        (held, before, given, composing) = ("", "", 0, false);
+        if (ink is not null && ink.Text.Length > 0) ink.Text = "";
     }
 
     public override Control? Keys => (Control?)ink ?? host;
@@ -381,9 +420,7 @@ sealed partial class CanvasNode : Node
                     break;
                 }
             case "im-reset" when ink is not null:
-                composing = false;
-                before = "";
-                ink.Text = "";
+                Empty();
                 break;
             case "read":
                 ReaderPeer.Changed(this);

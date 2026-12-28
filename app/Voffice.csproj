@@ -40,6 +40,7 @@
   <ItemGroup>
     <EmbeddedResource Include="Look.xml" LogicalName="Look.xml" />
     <Content Include="Voffice.ico" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="icons\*.ico" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\crates\app\data\fonts\*.ttf" Link="fonts\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\data\fonts\*" Link="fonts\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="$(VofficeNative)" Condition="'$(VofficeNative)' != ''" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />

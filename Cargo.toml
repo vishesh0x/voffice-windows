@@ -1,5 +1,5 @@
 [workspace]
-members = ["crates/cairo", "crates/pango", "crates/pangocairo", "crates/draw", "crates/files", "crates/gpu", "crates/gtk", "crates/adw", "crates/app", "crates/bridge"]
+members = ["crates/cairo", "crates/pango", "crates/pangocairo", "crates/draw", "crates/files", "crates/gpu", "crates/gtk", "crates/adw", "crates/app", "crates/bridge", "crates/setup"]
 # voffice-core is a git submodule with its own workspace.
 exclude = ["core"]
 resolver = "2"

@@ -61,9 +61,12 @@ static class Link
             do
             {
                 again = false;
+                var t0 = Environment.TickCount64;
                 var changes = Core.Pump(tick, out var wake, out var moves);
+                var t1 = Environment.TickCount64;
                 tick = false;
                 if (changes is not null) Apply(changes);
+                if (Environment.TickCount64 - t0 > 100) Log.Trace($"slow: {t1 - t0} ms in the library, {Environment.TickCount64 - t1} ms in the screens");
                 if (moves != moving)
                 {
                     moving = moves;
@@ -91,7 +94,9 @@ static class Link
     public static bool Send(Node n, string name, JsonNode? v = null)
     {
         if (Quiet > 0) return false;
+        var t0 = Environment.TickCount64;
         var used = Core.Event(n.Id, name, v);
+        if (Environment.TickCount64 - t0 > 100) Log.Trace($"slow: {Environment.TickCount64 - t0} ms for {name}");
         if (name is not ("move" or "size")) Log.Trace($"{n.Class} {n.Id} {name} {v?.ToJsonString()} {used}");
         Pump();
         return used;
