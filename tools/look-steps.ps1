@@ -17,6 +17,7 @@ Part 'home' {
 }
 
 Part 'word' {
+    $env:VOFFICE_TRACE = '1'
     $f = Copy-File 'complex\complex.docx' 'complex.docx'
     Start-Voffice @($f)
     Shot 'word'
@@ -27,6 +28,8 @@ Part 'word' {
     Focused 'in the document'
     Keys '{HOME}Typed-on-Windows {+}1 '
     Check 'a screen reader gets the new text' ((Reads) -match 'Typed-on-Windows \+1')
+    Trace
+    $env:VOFFICE_TRACE = $null
     Shot 'word-typed'
     Keys '+{HOME}^b'
     Shot 'word-bold'

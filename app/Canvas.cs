@@ -8,6 +8,7 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
+using Windows.Foundation;
 
 namespace Voffice;
 
@@ -66,7 +67,13 @@ sealed partial class CanvasNode : Node
     }
 
     /// <summary>The desk under the pages.</summary>
-    protected override void Style() => grid.Background = Look.Up(this, "show") ? new SolidColorBrush(Microsoft.UI.Colors.Black) : Look.Up(this, "presenter") ? new SolidColorBrush(Look.Hex(0x1C1A18)) : Look.Brush("desk");
+    protected override void Style()
+    {
+        var c = Look.Up(this, "show") ? Microsoft.UI.Colors.Black : Look.Up(this, "presenter") ? Look.Hex(0x1C1A18) : Look.Brush("desk").Color;
+        // What lies under a view of Direct3D does not show through it, so the view draws the colour.
+        Core.Event(Id, "desk", new JsonObject { ["to"] = (uint)(c.A << 24 | c.R << 16 | c.G << 8 | c.B) });
+        Redraw();
+    }
 
     // ------------------------------------------------------------ drawing
 
@@ -209,7 +216,6 @@ sealed partial class CanvasNode : Node
 
     void Listen()
     {
-        panel.ManipulationMode = ManipulationModes.TranslateX | ManipulationModes.TranslateY | ManipulationModes.Scale | ManipulationModes.TranslateInertia;
         panel.PointerPressed += (_, e) =>
         {
             touch = e.Pointer.PointerDeviceType == PointerDeviceType.Touch;
@@ -226,6 +232,8 @@ sealed partial class CanvasNode : Node
             var p = e.GetCurrentPoint(panel).Position;
             Send("move", Pointer.At(p, e.KeyModifiers));
         };
+        // Only a finger moves the page itself. With this on for a mouse, WinUI would take the pointer away in the middle of a drag.
+        panel.AddHandler(UIElement.PointerEnteredEvent, new PointerEventHandler((_, e) => panel.ManipulationMode = e.Pointer.PointerDeviceType == PointerDeviceType.Touch ? ManipulationModes.TranslateX | ManipulationModes.TranslateY | ManipulationModes.Scale | ManipulationModes.TranslateInertia : ManipulationModes.None), true);
         panel.PointerEntered += (_, e) => Send("enter-pointer", Pointer.At(e.GetCurrentPoint(panel).Position, e.KeyModifiers));
         panel.PointerExited += (_, _) => Send("leave");
         panel.PointerReleased += (_, e) =>
@@ -297,14 +305,26 @@ sealed partial class CanvasNode : Node
         host.IsTabStop = false;
         ink = new Ink(this) { Opacity = 0, IsHitTestVisible = false, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top, Width = 24, MinWidth = 0, MinHeight = 0, Height = 24, Padding = new Thickness(0), BorderThickness = new Thickness(0), IsSpellCheckEnabled = false, IsTextPredictionEnabled = false, AcceptsReturn = false, ContextFlyout = null, UseSystemFocusVisuals = false };
         AutomationProperties.SetName(ink, Text("a-label") ?? "");
-        ink.TextCompositionStarted += (_, _) => composing = true;
+        ink.TextCompositionStarted += (_, _) =>
+        {
+            Log.Trace("ink composition");
+            composing = true;
+        };
         ink.TextCompositionChanged += (_, _) => Later();
         ink.TextCompositionEnded += (_, _) =>
         {
             composing = false;
             Later();
         };
-        ink.TextChanged += (_, _) => Written();
+        ink.TextChanged += (_, _) =>
+        {
+            Log.Trace($"ink text '{ink.Text}' composing {composing} quiet {Link.Quiet}");
+            Written();
+        };
+        ink.GotFocus += (_, _) => Log.Trace($"ink has the focus, {ink.FocusState}, read-only {ink.IsReadOnly}, on {ink.IsEnabled}");
+        ink.LostFocus += (_, _) => Log.Trace("ink lost the focus");
+        ink.AddHandler(UIElement.CharacterReceivedEvent, new TypedEventHandler<UIElement, CharacterReceivedRoutedEventArgs>((_, e) => Log.Trace($"ink letter '{e.Character}' {e.Handled}")), true);
+        ink.AddHandler(UIElement.KeyDownEvent, new KeyEventHandler((_, e) => Log.Trace($"ink key {e.Key} {e.Handled}")), true);
         grid.Children.Insert(0, ink);
         void Later() => ink.DispatcherQueue.TryEnqueue(Written);
     }

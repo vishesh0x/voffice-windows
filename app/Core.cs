@@ -149,6 +149,16 @@ static class Log
 {
     static readonly string At = Path.Combine(Environment.GetEnvironmentVariable("VOFFICE_HOME") ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Voffice"), "state", "faults.txt");
 
+    static readonly bool Tells = Environment.GetEnvironmentVariable("VOFFICE_TRACE") == "1";
+
+    /// <summary>What happens, step by step, when a developer asks for it with VOFFICE_TRACE=1.</summary>
+    public static void Trace(string what)
+    {
+        if (!Tells) return;
+        Directory.CreateDirectory(Path.GetDirectoryName(At)!);
+        File.AppendAllText(Path.Combine(Path.GetDirectoryName(At)!, "trace.txt"), $"{Environment.TickCount64 % 1000000} {what}\n");
+    }
+
     public static void Write(object what)
     {
         try

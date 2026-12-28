@@ -111,6 +111,11 @@ function Faults {
 
 # ---------------------------------------------------------------- controls
 
+function Trace {
+    $f = Join-Path $env:VOFFICE_HOME 'state\trace.txt'
+    if (Test-Path $f) { Write-Output 'TRACE'; Get-Content $f | Select-Object -Last 70; Remove-Item $f }
+}
+
 function Root { $AE::FromHandle($script:p.MainWindowHandle) }
 # All windows of the program: menus and lists are windows of their own.
 function Roots { $AE::RootElement.FindAll([System.Windows.Automation.TreeScope]::Children, (New-Object System.Windows.Automation.PropertyCondition ($AE::ProcessIdProperty), $script:p.Id)) }

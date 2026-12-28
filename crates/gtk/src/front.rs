@@ -192,6 +192,11 @@ pub fn event(id: u64, name: &str, v: &Json) -> bool {
         "position" => {
             w.put("position", (f(v, "to") as i32).to_value(), false);
         }
+        "desk" => {
+            if let Some(c) = w.downcast_ref::<Canvas>() {
+                c.set_back(v["to"].as_u64().unwrap_or(0) as u32);
+            }
+        }
         "size" => sized(&w, f(v, "w"), f(v, "h")),
         "scale" => {
             w.put("scale", f(v, "to").to_value(), false);

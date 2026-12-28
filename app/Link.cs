@@ -92,6 +92,7 @@ static class Link
     {
         if (Quiet > 0) return false;
         var used = Core.Event(n.Id, name, v);
+        if (name is not ("move" or "size")) Log.Trace($"{n.Class} {n.Id} {name} {v?.ToJsonString()} {used}");
         Pump();
         return used;
     }
