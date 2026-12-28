@@ -137,7 +137,12 @@ function Press([string]$name, [string]$type = '') {
     Click ($r.X + $r.Width / 2) ($r.Y + $r.Height / 2)
 }
 function Mouse([uint32]$f, [int]$d = 0) { [Win]::mouse_event($f, 0, 0, $d, [UIntPtr]::Zero) }
-function To([double]$x, [double]$y) { [void][Win]::SetCursorPos([int]$x, [int]$y); Start-Sleep -Milliseconds 60 }
+# A real movement of the mouse, as the hand makes it. The place counts in 65536 parts of the screen.
+function To([double]$x, [double]$y) {
+    $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+    [Win]::mouse_event(0x8001, [int](($x + 0.5) * 65536 / $b.Width), [int](($y + 0.5) * 65536 / $b.Height), 0, [UIntPtr]::Zero)
+    Start-Sleep -Milliseconds 60
+}
 function Click([double]$x, [double]$y, [switch]$Right, [int]$Times = 1) {
     To $x $y
     for ($k = 0; $k -lt $Times; $k++) {

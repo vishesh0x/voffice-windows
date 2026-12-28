@@ -78,7 +78,10 @@ impl Panel {
             let r = gpu.frame(f, scale);
             gpu.dc.SetTarget(None);
             r?;
-            self.chain.Present(1, DXGI_PRESENT(0)).ok()
+            let mut slow = crate::Slow::new();
+            let r = self.chain.Present(1, DXGI_PRESENT(0)).ok();
+            slow.say(|| "the present".into());
+            r
         }
     }
 }

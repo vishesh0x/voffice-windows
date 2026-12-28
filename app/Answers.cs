@@ -163,7 +163,14 @@ static class Answers
             case "open-file":
                 Core_Answer(ask, Start(v.GetProperty("path").GetString() ?? ""));
                 break;
-            case "show-in-folder" or "trash" or "recent" or "recent-clear":
+            case "recent" or "recent-clear":
+                {
+                    // Explorer can take long to answer, and nobody waits for this.
+                    var q = JsonNode.Parse(v.GetRawText())!;
+                    _ = Task.Run(() => Core.Shell(name, q));
+                    break;
+                }
+            case "show-in-folder" or "trash":
                 {
                     var r = Core.Shell(name, JsonNode.Parse(v.GetRawText())!);
                     if (ask != 0) Core_Answer(ask, r);

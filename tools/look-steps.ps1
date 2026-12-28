@@ -60,6 +60,7 @@ Part 'word' {
 }
 
 Part 'sheet' {
+    $env:VOFFICE_TRACE = '1'
     $f = Copy-File 'complex\complex.xlsx' 'complex.xlsx'
     Start-Voffice @($f)
     Shot 'sheet'
@@ -80,6 +81,8 @@ Part 'sheet' {
     Drag ($v.X + 120) ($v.Y + 120) ($v.X + 420) ($v.Y + 260)
     Click ($v.X + 300) ($v.Y + 200) -Right
     Shot 'sheet-context'
+    Trace
+    $env:VOFFICE_TRACE = $null
     Keys '{ESC}'
     Press 'Charts'
     Start-Sleep 1

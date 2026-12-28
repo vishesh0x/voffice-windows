@@ -21,6 +21,33 @@ pub use panel::Panel;
 #[cfg(windows)]
 pub use print::print;
 
+/// Times that are longer than they should be, in the file for developers that `VOFFICE_TRACE=1` starts.
+pub struct Slow(std::time::Instant);
+impl Slow {
+    pub fn new() -> Slow {
+        Slow(std::time::Instant::now())
+    }
+    /// Says what took this long, and starts again.
+    pub fn say(&mut self, what: impl Fn() -> String) {
+        let ms = self.0.elapsed().as_millis();
+        if ms > 60 && std::env::var_os("VOFFICE_TRACE").is_some() {
+            if let Some(h) = std::env::var_os("VOFFICE_HOME") {
+                use std::io::Write;
+                let at = std::path::Path::new(&h).join("state").join("trace.txt");
+                if let Ok(mut f) = std::fs::OpenOptions::new().append(true).create(true).open(at) {
+                    let _ = writeln!(f, "slow: {ms} ms for {}", what());
+                }
+            }
+        }
+        self.0 = std::time::Instant::now();
+    }
+}
+impl Default for Slow {
+    fn default() -> Self {
+        Slow::new()
+    }
+}
+
 /// The pixels of a frame without a graphics card: for tests, and for small pictures.
 pub fn picture(f: &Frame, scale: f64) -> Option<cairo::ImageSurface> {
     let (w, h) = ((f.w * scale).ceil().max(1.0), (f.h * scale).ceil().max(1.0));

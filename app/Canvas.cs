@@ -404,6 +404,12 @@ sealed partial class CanvasNode : Node
     }
 
     public override Control? Keys => (Control?)ink ?? host;
+    public override void Focus()
+    {
+        // A menu that is open over the view keeps the focus. It gives it back when it closes.
+        if (host.XamlRoot is { } r && VisualTreeHelper.GetOpenPopupsForXamlRoot(r).Any(p => p.Child is not ToolTip)) return;
+        base.Focus();
+    }
     public bool HasFocus => (Keys?.FocusState ?? FocusState.Unfocused) != FocusState.Unfocused;
 
     public override void Call(string name, JsonElement v)

@@ -92,6 +92,7 @@ impl Gpu {
             }
             order.push(from..put.len());
         }
+        let mut slow = crate::Slow::new();
         let dc = self.dc.clone();
         // SAFETY: the target is set by the caller; every begin has its end.
         unsafe {
@@ -119,6 +120,7 @@ impl Gpu {
         }
         // SAFETY: as above.
         let r = unsafe { dc.EndDraw(None, None) };
+        slow.say(|| format!("the frame of {} parts", f.items.len()));
         self.tidy();
         r
     }
@@ -151,7 +153,9 @@ impl Gpu {
                         side.SetTransform(&Matrix3x2::identity());
                         side.Clear(Some(&color(0)));
                     }
+                    let mut slow = crate::Slow::new();
                     self.scene(&side, &s.scene, cairo::Matrix::new(z, 0.0, 0.0, z, -dx, -dy), (tw, th));
+                    slow.say(|| format!("the {} operations of a square", s.scene.ops.len()));
                     // SAFETY: as above.
                     let r = unsafe {
                         let r = side.EndDraw(None, None);
@@ -159,6 +163,7 @@ impl Gpu {
                         r
                     };
                     r?;
+                    slow.say(|| "the end of a square".into());
                     self.tiles.insert(key, Kept { what: b.clone(), used: turn, bytes: (tw * th * 4.0) as usize });
                     b
                 };

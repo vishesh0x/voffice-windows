@@ -97,7 +97,7 @@ static class Link
         var t0 = Environment.TickCount64;
         var used = Core.Event(n.Id, name, v);
         if (Environment.TickCount64 - t0 > 100) Log.Trace($"slow: {Environment.TickCount64 - t0} ms for {name}");
-        if (name is not ("move" or "size")) Log.Trace($"{n.Class} {n.Id} {name} {v?.ToJsonString()} {used}");
+        if (name is not "size") Log.Trace($"{n.Class} {n.Id} {name} {v?.ToJsonString()} {used}");
         Pump();
         return used;
     }

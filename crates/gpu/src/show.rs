@@ -42,7 +42,9 @@ impl Gpu {
         let mut show = Show { dc: dc.clone(), gpu: self, base, size, masks: Vec::new() };
         for op in &s.ops {
             // A part that cannot be drawn leaves the others as they are.
+            let mut slow = crate::Slow::new();
             let _ = show.op(op);
+            slow.say(|| format!("{:.300}", format!("{op:?}")));
         }
         let n = show.masks.len();
         show.unmask(n);
