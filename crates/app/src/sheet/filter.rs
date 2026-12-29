@@ -32,10 +32,10 @@ pub fn pop(v: &SheetView, r: u32, c: u32, child: &impl IsA<gtk::Widget>) -> gtk:
 }
 
 pub fn open(v: &Rc<SheetView>, c: u32) {
-    let (row, values) = {
+    let (row, values, colours) = {
         let e = v.ed.borrow();
         let Some(f) = &e.sheet().filter else { return };
-        (f.row, e.filter_values(c))
+        (f.row, e.filter_values(c), e.filter_colours(c))
     };
     let on: Rc<RefCell<Vec<(String, usize, bool)>>> = Rc::new(RefCell::new(values));
     let col = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(6).width_request(240).build();
@@ -44,6 +44,30 @@ pub fn open(v: &Rc<SheetView>, c: u32) {
     for b in [&up, &down] {
         b.child().and_downcast::<gtk::Label>().inspect(|l| l.set_xalign(0.0));
         col.append(b);
+    }
+    // A press on a colour shows only the rows that have it.
+    let mut picks: Vec<(gtk::Button, u32, bool)> = Vec::new();
+    for font in [false, true] {
+        let l: Vec<_> = colours.iter().filter(|x| x.1 == font).take(16).collect();
+        if l.is_empty() {
+            continue;
+        }
+        let title = gtk::Label::builder().label(&*t(if font { "By the colour of the text" } else { "By the colour of the cell" })).xalign(0.0).build();
+        title.add_css_class("words");
+        col.append(&title);
+        let grid = gtk::Grid::builder().row_spacing(4).column_spacing(4).build();
+        for (i, (rgb, _, n, on)) in l.into_iter().enumerate() {
+            // No colour of its own: white paper, or black letters.
+            let b = ui::swatch(if *rgb == 0 { if font { 0 } else { 0xFF_FFFF } } else { rgb & 0xFF_FFFF });
+            let tip = b.tooltip_text().unwrap_or_default();
+            b.set_tooltip_text(Some(&format!("{tip}  ({n})")));
+            if *on {
+                b.add_css_class("suggested-action");
+            }
+            grid.attach(&b, (i % 8) as i32, (i / 8) as i32, 1, 1);
+            picks.push((b, *rgb, font));
+        }
+        col.append(&grid);
     }
     let find = gtk::SearchEntry::builder().placeholder_text(&*t("Find a value")).build();
     ui::name(&find, "Find a value");
@@ -130,6 +154,24 @@ pub fn open(v: &Rc<SheetView>, c: u32) {
     };
     sort(&up, true);
     sort(&down, false);
+    let told = move |v: &SheetView| {
+        let (n, of) = {
+            let e = v.ed.borrow();
+            let s = e.sheet();
+            ((row + 1..s.rows()).filter(|r| s.row_visible(*r)).count(), s.rows().saturating_sub(row + 1))
+        };
+        v.host.say(&tf!("{n} of {of} rows show.", n = n, of = of));
+    };
+    for (b, rgb, font) in picks {
+        let (me, p) = (v.me.clone(), p.clone());
+        b.connect_clicked(move |_| {
+            p.popdown();
+            if let Some(v) = me.upgrade() {
+                v.edit(|e| e.set_filter_colour(c, rgb, font));
+                told(&v);
+            }
+        });
+    }
     let set = |b: &gtk::Button, all: bool| {
         let (me, p, on, find) = (v.me.clone(), p.clone(), on.clone(), find.clone());
         b.connect_clicked(move |_| {
@@ -145,12 +187,7 @@ pub fn open(v: &Rc<SheetView>, c: u32) {
                 return;
             }
             v.edit(|e| e.set_filter(c, (!every).then_some(keep)));
-            let (n, of) = {
-                let e = v.ed.borrow();
-                let s = e.sheet();
-                ((row + 1..s.rows()).filter(|r| s.row_visible(*r)).count(), s.rows().saturating_sub(row + 1))
-            };
-            v.host.say(&tf!("{n} of {of} rows show.", n = n, of = of));
+            told(&v);
         });
     };
     set(&clear, true);

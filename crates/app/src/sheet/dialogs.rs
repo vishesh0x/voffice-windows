@@ -229,8 +229,17 @@ pub fn sort(v: &Rc<SheetView>) {
 pub fn split(v: &Rc<SheetView>) {
     let v = v.clone();
     go(async move {
-        let f = [Field::Pick("Split at", words(&["Comma", "Semicolon", "Space", "Tab", "Line |", "Hyphen"]), 0)];
+        let f = [Field::Pick("Split at", words(&["Comma", "Semicolon", "Space", "Tab", "Line |", "Hyphen", "Fixed widths"]), 0), Field::Text("Letters in each part, for fixed widths", "5, 10".into())];
         if let Some(a) = ui::form(&v.canvas, "Split text into columns", "The parts go into the cells on the right and take the place of what is there.", &f, "Split").await {
+            if pick(&a[0]) == 6 {
+                let widths: Vec<usize> = a[1].split(|c: char| !c.is_ascii_digit()).filter_map(|n| n.parse().ok()).filter(|n| *n > 0).take(100).collect();
+                if widths.is_empty() {
+                    v.host.say("Write how many letters each part has, such as 5, 10.");
+                    return;
+                }
+                v.edit(|e| e.split_column_widths(&widths));
+                return;
+            }
             let c = [',', ';', ' ', '\t', '|', '-'][pick(&a[0]).min(5)];
             v.edit(|e| e.split_column(c));
         }

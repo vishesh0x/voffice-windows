@@ -183,6 +183,21 @@ fn color_name(c: u32) -> String {
     NAMES.iter().find(|n| n.0 == c).map_or_else(|| tf!("Colour {c}", c = format!("{:06X}", c)), |n| t(n.1).into_owned())
 }
 
+/// A button that shows a colour.
+pub fn swatch(c: u32) -> gtk::Button {
+    let b = gtk::Button::builder().tooltip_text(color_name(c)).build();
+    name(&b, &color_name(c));
+    b.add_css_class("swatch");
+    let area = gtk::DrawingArea::builder().content_width(22).content_height(22).accessible_role(gtk::AccessibleRole::Presentation).build();
+    let k = brand::rgba(0xFF00_0000 | c);
+    area.set_draw_func(move |_, cr, _, _| {
+        cr.set_source_rgb(k.red().into(), k.green().into(), k.blue().into());
+        let _ = cr.paint();
+    });
+    b.set_child(Some(&area));
+    b
+}
+
 /// A button that opens a page of colours. `none` names the choice for no colour. `pick` gets RGB, or None.
 pub fn color_button(icon: &str, tip: &str, none: Option<&str>, pick: impl Fn(Option<u32>) + 'static) -> gtk::MenuButton {
     let pick = Rc::new(pick);
@@ -190,16 +205,7 @@ pub fn color_button(icon: &str, tip: &str, none: Option<&str>, pick: impl Fn(Opt
     let col = gtk::Box::new(gtk::Orientation::Vertical, 6);
     let grid = gtk::Grid::builder().row_spacing(4).column_spacing(4).build();
     for (i, c) in SWATCHES.iter().enumerate() {
-        let b = gtk::Button::builder().tooltip_text(color_name(*c)).build();
-        name(&b, &color_name(*c));
-        b.add_css_class("swatch");
-        let area = gtk::DrawingArea::builder().content_width(22).content_height(22).accessible_role(gtk::AccessibleRole::Presentation).build();
-        let k = brand::rgba(0xFF00_0000 | c);
-        area.set_draw_func(move |_, cr, _, _| {
-            cr.set_source_rgb(k.red().into(), k.green().into(), k.blue().into());
-            let _ = cr.paint();
-        });
-        b.set_child(Some(&area));
+        let b = swatch(*c);
         let (p, pop, c) = (pick.clone(), pop.clone(), *c);
         b.connect_clicked(move |_| {
             pop.popdown();

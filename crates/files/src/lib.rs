@@ -5,6 +5,7 @@
 //! No GTK here, so everything can be tested without a display.
 
 pub mod cli;
+#[cfg_attr(windows, path = "devices_windows.rs")]
 pub mod devices;
 pub mod dictionaries;
 pub mod disk;

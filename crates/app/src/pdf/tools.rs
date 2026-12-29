@@ -26,6 +26,8 @@ pub const DOCUMENT: &[(&str, &str)] = &[
     ("Split…", "ed.split"),
     ("Compress", "ed.optimise"),
     ("Flatten annotations into pages…", "ed.flatten"),
+    ("Save the annotations as a file…", "ed.marks-save"),
+    ("Add annotations from a file…", "ed.marks-load"),
     ("Convert to PDF/A", "ed.archive"),
     ("", ""),
     ("Redact…", "ed.redact"),

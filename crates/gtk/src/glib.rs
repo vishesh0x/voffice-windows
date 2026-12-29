@@ -209,7 +209,8 @@ pub fn timeout_add_local_once(after: Duration, f: impl FnOnce() + 'static) -> So
 }
 
 pub fn idle_add_local_once(f: impl FnOnce() + 'static) {
-    LOOP.with(|l| l.idle.borrow_mut().push_back(Box::new(f)));
+    // At the end of a thread the loop is gone, and so is all that could wait for it.
+    let _ = LOOP.try_with(|l| l.idle.borrow_mut().push_back(Box::new(f)));
     ring();
 }
 

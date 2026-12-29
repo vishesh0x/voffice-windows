@@ -17,7 +17,14 @@ impl Front {
         wire::set_query(|q| if q.contains("\"here\"") { Some("true".into()) } else { None });
         voffice_native::start::start(&json!({ "languages": ["en-US"], "files": [file] }));
         let mut f = Front::default();
-        f.run(60);
+        // A busy computer needs more time to read the file.
+        for _ in 0..400 {
+            f.run(10);
+            if f.nodes.values().any(|n| n.0 == "Canvas" && n.1["reads"] == true) {
+                break;
+            }
+        }
+        f.run(20);
         // The views have a size only when the screens tell it.
         let views: Vec<u64> = f.nodes.iter().filter(|n| n.1 .0 == "Canvas" || n.1 .0 == "ApplicationWindow").map(|n| *n.0).collect();
         for id in views {

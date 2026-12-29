@@ -263,6 +263,39 @@ pub fn extract(v: &Rc<PdfView>, l: Vec<usize>) {
     });
 }
 
+/// Saves the notes and marks alone, in the XFDF form that other PDF programs read too.
+pub fn save_marks(v: &Rc<PdfView>) {
+    let v = v.clone();
+    go(async move {
+        let name = format!("{}.xfdf", stem(&v));
+        let Some(x) = work(&v, documents_core::pdf_annot::export_xfdf).await else { return };
+        ui::save_bytes(v.host.window().map(|w| w.upcast()), &name, x.into_bytes(), &v.host).await;
+    });
+}
+
+/// Puts the notes and marks of such a file on the pages.
+pub fn load_marks(v: &Rc<PdfView>) {
+    let v = v.clone();
+    go(async move {
+        let d = v.host.dialog("Add annotations from a file");
+        d.set_filters(Some(&ui::filters(&[("Annotations (XFDF)", &["xfdf"])])));
+        let Ok(f) = d.open_future(v.host.window().as_ref()).await else { return };
+        let Some(path) = f.path() else { return };
+        let done = change(&v, "The annotations are on the pages.", move |b| {
+            let x = std::fs::read(&path).map_err(|e| e.to_string())?;
+            match documents_core::pdf_annot::import_xfdf_counted(b, &String::from_utf8_lossy(&x))? {
+                (_, 0) => Err("This file has no annotations.".into()),
+                (b, _) => Ok(b),
+            }
+        });
+        if done.await {
+            if let Some(p) = &*v.panel.borrow() {
+                p.show_marks();
+            }
+        }
+    });
+}
+
 pub fn split(v: &Rc<PdfView>) {
     let v = v.clone();
     go(async move {
@@ -316,11 +349,13 @@ pub fn numbers(v: &Rc<PdfView>) {
     let v = v.clone();
     go(async move {
         let places = ["Top left", "Top centre", "Top right", "Bottom left", "Bottom centre", "Bottom right"].map(String::from).to_vec();
-        let looks = ["1", "Page 1", "1 / 9", "Page 1 of 9"].map(String::from).to_vec();
-        let fields = [Field::Pick("Place", places, 4), Field::Pick("Look", looks, 0), Field::Number("Number on the first page", 1.0, -9999.0, 99999.0, 0), Field::Switch("Not on the first page", false)];
+        let looks = ["1", "Page 1", "1 / 9", "Page 1 of 9", "000001 (Bates number)"].map(String::from).to_vec();
+        let fields = [Field::Pick("Place", places, 4), Field::Pick("Look", looks, 0), Field::Number("Number on the first page", 1.0, -9999.0, 99999.0, 0), Field::Switch("Not on the first page", false), Field::Text("Text before a Bates number", String::new())];
         let Some(a) = ui::form(&v.canvas, "Page numbers", "", &fields, "Add").await else { return };
         let mut hf = HeaderFooter { first_number: a[2].parse::<f64>().unwrap_or(1.0) as i64, ..Default::default() };
-        let look = ["{page}", "Page {page}", "{page} / {pages}", "Page {page} of {pages}"][a[1].parse::<usize>().unwrap_or(0).min(3)];
+        let look = ["{page}", "Page {page}", "{page} / {pages}", "Page {page} of {pages}", "{bates}"][a[1].parse::<usize>().unwrap_or(0).min(4)];
+        // Law papers count all pages of all files with one number that has zeros before it.
+        (hf.bates_prefix, hf.bates_start, hf.bates_digits) = (a[4].clone(), hf.first_number, 6);
         hf.places[a[0].parse::<usize>().unwrap_or(4).min(5)] = look.into();
         let n = v.ed.borrow().pages();
         if !a[3].is_empty() {

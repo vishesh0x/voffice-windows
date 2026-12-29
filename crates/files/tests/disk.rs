@@ -3,6 +3,29 @@
 use std::path::Path;
 use voffice_files::{disk, recent::Recent};
 
+#[cfg(windows)]
+#[test]
+fn a_save_replaces_the_whole_file() {
+    let d = tempfile::tempdir().unwrap();
+    let p = d.path().join("a.txt");
+    std::fs::write(&p, "old").unwrap();
+    let (_, before) = disk::read(&p).unwrap();
+    let stamp = disk::write(&p, b"new text").unwrap();
+    assert_eq!(std::fs::read(&p).unwrap(), b"new text");
+    assert!(disk::changed_since(&p, &before));
+    assert!(!disk::changed_since(&p, &stamp));
+    assert_eq!(std::fs::read_dir(d.path()).unwrap().count(), 1);
+    // A program that has the file open, as Word does, refuses the save, and the old text stays.
+    use std::os::windows::fs::OpenOptionsExt;
+    let held = std::fs::OpenOptions::new().read(true).share_mode(1).open(&p).unwrap();
+    assert!(disk::write(&p, b"third").is_err());
+    assert_eq!(std::fs::read(&p).unwrap(), b"new text");
+    drop(held);
+    disk::write(&p, b"third").unwrap();
+    assert_eq!(std::fs::read_dir(d.path()).unwrap().count(), 1);
+}
+
+#[cfg(unix)]
 #[test]
 fn a_save_replaces_the_whole_file_and_keeps_its_permissions_and_links() {
     use std::os::unix::fs::PermissionsExt;

@@ -2602,6 +2602,7 @@ dependencies = [
  "documents-core",
  "sha2",
  "tempfile",
+ "windows",
  "windows-sys 0.61.2",
 ]
 

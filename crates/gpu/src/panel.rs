@@ -10,6 +10,7 @@ use windows::Win32::Graphics::Dxgi::*;
 
 /// The way of WinUI 3 (not of older UWP) to give a panel its pixels.
 #[interface("63aad0b8-7c24-40ff-85a8-640d944cc325")]
+#[allow(non_snake_case)]
 unsafe trait ISwapChainPanelNative: IUnknown {
     fn SetSwapChain(&self, chain: *mut c_void) -> HRESULT;
 }

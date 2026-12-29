@@ -125,7 +125,39 @@ fn draw(scene: &Scene, out: &mut sk::Pixmap, base: &Matrix) {
     }
 }
 
+/// The largest emoji, in pixels, that is drawn once and then copied.
+const SMALL: f64 = 300.0;
+/// The box of an emoji around its place on the baseline, in parts of its size: left, top, width and height.
+const BOX: (f64, f64, f64, f64) = (-0.4, -1.4, 2.4, 2.0);
+
 impl Canvas<'_> {
+    /// Copies an emoji. One has up to a hundred parts with a clip and a gradient for each, and each part costs time for all
+    /// pixels of the page. So it is drawn once, alone, at two times its size.
+    fn stamp(&mut self, font: &Font, id: u32, scene: &Scene, size: f64, place: &Matrix) {
+        type Kept = HashMap<(u64, u32, u32), Option<ImageSurface>>;
+        thread_local!(static KEPT: RefCell<Kept> = RefCell::default());
+        let px = (size * 2.0).ceil().max(4.0);
+        let made = KEPT.with(|k| {
+            let mut k = k.borrow_mut();
+            if k.len() > 600 {
+                k.clear();
+            }
+            k.entry((font.id, id, px as u32))
+                .or_insert_with(|| {
+                    let mut p = sk::Pixmap::new((BOX.2 * px).ceil() as u32, (BOX.3 * px).ceil() as u32)?;
+                    draw(scene, &mut p, &Matrix::new(px, 0.0, 0.0, px, -BOX.0 * px, -BOX.1 * px));
+                    ImageSurface::of_skia(p)
+                })
+                .clone()
+        });
+        let Some(image) = made else { return };
+        let m = Matrix::multiply(&Matrix::new(1.0 / px, 0.0, 0.0, 1.0 / px, BOX.0, BOX.1), place);
+        let Some(quad) = sk::Rect::from_ltrb(0.0, 0.0, image.width() as f32, image.height() as f32).and_then(|r| sk::PathBuilder::from_rect(r).transform(ts(&m))) else { return };
+        let base = ts(&self.base);
+        let paint = Paint::Image { image, extend: Extend::None, filter: Filter::Good, m };
+        self.with_paint(&paint, 1.0, &mut |c, q| c.out.fill_path(&quad, q, sk::FillRule::Winding, base, c.clip.last()));
+    }
+
     fn op(&mut self, op: &Op) {
         match op {
             Op::Fill { path: p, even_odd, paint, alpha } => {
@@ -173,7 +205,13 @@ impl Canvas<'_> {
                 for g in &run.glyphs {
                     if let Some(c) = crate::color::glyph(&run.font, g.id) {
                         let place = Matrix::multiply(&Matrix::new(k, 0.0, 0.0, k, f64::from(g.x), f64::from(g.y)), m);
-                        c.ops.iter().for_each(|o| self.op(&o.moved(&place)));
+                        let all = Matrix::multiply(&place, &self.base);
+                        let size = all.det().abs().sqrt();
+                        if size <= SMALL {
+                            self.stamp(&run.font, g.id, &c, size, &place);
+                        } else {
+                            c.ops.iter().for_each(|o| self.op(&o.moved(&place)));
+                        }
                         continue;
                     }
                     let Some(o) = outline(&run.font, g.id) else { continue };

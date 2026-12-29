@@ -126,6 +126,8 @@ pub fn add(v: &Rc<PdfView>) {
     a.on("watermark", dialogs::watermark);
     a.on("split", dialogs::split);
     a.on("optimise", dialogs::optimise);
+    a.on("marks-save", dialogs::save_marks);
+    a.on("marks-load", dialogs::load_marks);
     a.on("flatten", dialogs::flatten);
     a.on("archive", dialogs::archive);
     a.on("metadata", dialogs::metadata);

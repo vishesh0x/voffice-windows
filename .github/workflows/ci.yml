@@ -42,6 +42,13 @@ jobs:
       - name: Build
         shell: pwsh
         run: ./tools/build.ps1 -Profile ci
+      - name: Tests of the parts that only Windows has
+        shell: pwsh
+        run: |
+          cargo test --locked --profile ci --target x86_64-pc-windows-msvc -p voffice-files -p voffice-bridge -- --nocapture
+          if ($LASTEXITCODE) { exit 1 }
+          cargo test --locked --profile ci --target x86_64-pc-windows-msvc -p voffice-bridge --test typing -- --nocapture --ignored
       - name: Open a file of each type and show the screens
+        if: success() || failure()
         shell: powershell
         run: ./tools/look.ps1 -App dist\Voffice-x64\Voffice.exe

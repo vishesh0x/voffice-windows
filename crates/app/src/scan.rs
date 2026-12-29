@@ -177,7 +177,7 @@ impl Scan {
         words.set_sensitive(reader);
         text.set_sensitive(reader);
         if !reader {
-            let tip = t("Install Tesseract with your software manager, and Voffice can read the words.");
+            let tip = t(if cfg!(windows) { "Add a language in the settings of Windows, and Voffice can read the words." } else { "Install Tesseract with your software manager, and Voffice can read the words." });
             words.set_tooltip_text(Some(&tip));
             text.set_tooltip_text(Some(&tip));
         }

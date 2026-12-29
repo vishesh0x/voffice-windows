@@ -75,3 +75,18 @@ impl Checker for Words {
         of(&self.0).and_then(|c| unsafe { c.Suggest(&HSTRING::from(word)) }.ok()).map(|l| all(&l)).unwrap_or_default()
     }
 }
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn windows_knows_the_words() {
+        let l = (super::SYSTEM.languages)();
+        println!("languages for spelling: {l:?}");
+        if l.iter().any(|c| c == "en_US") {
+            let c = (super::SYSTEM.checker)("en_US").unwrap();
+            assert!(c.right("letter") && !c.right("leter"));
+            assert!(c.near("leter").iter().any(|w| w == "letter"), "{:?}", c.near("leter"));
+        }
+        assert!((super::SYSTEM.checker)("xx_YY").is_none());
+    }
+}

@@ -54,6 +54,14 @@ impl ImageSurface {
         Ok(ImageSurface(Rc::new(Inner { id: next().into(), w, h, data: RefCell::new(data), todo: Rc::default(), jpeg: RefCell::default(), skia: RefCell::default() })))
     }
 
+    /// The pixels of a picture that tiny-skia made.
+    pub(crate) fn of_skia(p: tiny_skia::Pixmap) -> Option<ImageSurface> {
+        let data = p.data().as_chunks::<4>().0.iter().flat_map(|c| u32::from_be_bytes([c[3], c[0], c[1], c[2]]).to_ne_bytes()).collect();
+        let s = ImageSurface::create_for_data(data, crate::Format::ARgb32, p.width() as i32, p.height() as i32, p.width() as i32 * 4).ok()?;
+        let _ = s.0.skia.borrow().set(Rc::new(p));
+        Some(s)
+    }
+
     /// A number for these pixels. It changes when the pixels change.
     pub fn id(&self) -> u64 {
         self.0.id.load(Ordering::Relaxed)
