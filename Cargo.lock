@@ -2562,6 +2562,7 @@ dependencies = [
 name = "voffice-bridge"
 version = "0.1.0"
 dependencies = [
+ "documents-core",
  "serde_json",
  "voffice-adw",
  "voffice-app",

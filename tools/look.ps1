@@ -140,7 +140,9 @@ function Stack {
     $cdb = 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\cdb.exe'
     if (-not (Test-Path $cdb)) { Write-Output 'no debugger here'; return }
     Write-Output 'STACK'
-    & $cdb -pv -p $script:p.Id -lines -c '.symopt+0x10;~0kn 70;qd' 2>&1 | Select-String '^[0-9a-f]{2} |rror' | Select-Object -First 80 | ForEach-Object { "$_" }
+    $y = "$PWD\target\ci;$PWD\target\ci\deps;$PWD\target\x86_64-pc-windows-msvc\ci;$PWD\target\x86_64-pc-windows-msvc\ci\deps"
+    Get-ChildItem target -Recurse -Filter voffice_native.pdb | ForEach-Object { Write-Output $_.FullName; $y += ";$($_.DirectoryName)" }
+    & $cdb -pv -p $script:p.Id -lines -y $y -c '.symopt+0x10;.reload /f voffice_native.dll;~0kn 45;qd' 2>&1 | Select-String '^[0-9a-f]{2} |rror' | Select-Object -First 80 | ForEach-Object { "$_" }
 }
 
 function Trace {

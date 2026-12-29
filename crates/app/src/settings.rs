@@ -253,9 +253,9 @@ fn spelling() -> adw::PreferencesGroup {
     let on = adw::SwitchRow::builder().title(&*t("Mark wrong words while you type")).active(spelling::on()).build();
     on.connect_active_notify(|r| spelling::turn(r.is_active()));
     g.add(&on);
-    let there: Vec<String> = voffice_files::dictionaries::list().into_iter().map(|d| d.code).collect();
+    let there = spelling::there();
     if there.is_empty() {
-        let sub = t("Install one with your software manager: search for “hunspell” and your language. You can also put the .aff and .dic files here:");
+        let sub = t(spelling::SYSTEM.get().map_or("Install one with your software manager: search for “hunspell” and your language. You can also put the .aff and .dic files here:", |s| s.help));
         let dir = voffice_files::dictionaries::own_dir().unwrap_or_default();
         g.add(&adw::ActionRow::builder().title(&*t("No dictionary found on this computer.")).subtitle(format!("{sub} {}", dir.display())).use_markup(false).subtitle_selectable(true).build());
     } else {

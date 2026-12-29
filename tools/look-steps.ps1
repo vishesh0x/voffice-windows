@@ -232,3 +232,16 @@ Part 'large' {
         Shot 'large-back'
     } finally { [void][Win]::Percent(100) }
 }
+
+Part 'spelling' {
+    $f = Join-Path $work 'letter.md'
+    Set-Content $f "wroong words are in this leter, and the right ones are not marked." -Encoding utf8
+    Start-Voffice @($f)
+    Start-Sleep 1
+    Shot 'spelling'
+    Keys '^{HOME}'
+    Keys '+{F10}' 900
+    Shot 'spelling-menu'
+    Check 'Windows gives a better word' ([bool](Find 'wrong'))
+    Keys '{ESC}'
+}

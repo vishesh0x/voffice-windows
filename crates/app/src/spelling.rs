@@ -4,7 +4,7 @@
 
 use crate::i18n::t;
 use crate::settings;
-use documents_core::spell::{choose, Speller};
+use documents_core::spell::{choose, Checker, Speller};
 use gtk::prelude::*;
 use gtk::{gio, glib};
 use std::cell::{Cell, RefCell};
@@ -24,6 +24,25 @@ struct State {
     marks: HashMap<String, Marks>,
     /// Called when other words count as wrong.
     listeners: Vec<Box<dyn Fn() -> bool>>,
+}
+
+/// The spell check that the system has, where it has one.
+pub struct System {
+    /// The languages, as in `en_US`.
+    pub languages: fn() -> Vec<String>,
+    pub checker: fn(&str) -> Option<Box<dyn Checker>>,
+    /// How the person adds a language.
+    pub help: &'static str,
+}
+pub static SYSTEM: std::sync::OnceLock<System> = std::sync::OnceLock::new();
+
+/// All languages that this computer can check. A dictionary file goes before the check of the system.
+pub fn there() -> Vec<String> {
+    let mut l: Vec<String> = dictionaries::list().into_iter().map(|d| d.code).collect();
+    l.extend(SYSTEM.get().map(|s| (s.languages)()).unwrap_or_default());
+    l.sort();
+    l.dedup();
+    l
 }
 
 thread_local! {
@@ -81,13 +100,20 @@ fn load() {
     LOADING.set(turn);
     let (send, get) = async_channel::bounded(1);
     let there = dictionaries::list();
-    let codes = languages(&there.iter().map(|d| d.code.clone()).collect::<Vec<_>>());
+    let codes = languages(&self::there());
     std::thread::spawn(move || {
         let mut s = Speller::new();
         for d in there.iter().filter(|d| codes.contains(&d.code)) {
             let r = d.read().map_err(|e| e.to_string()).and_then(|(aff, dic)| s.add_dictionary(&d.code, &aff, &dic));
             if let Err(e) = r {
                 eprintln!("voffice: dictionary {}: {e}", d.code);
+            }
+        }
+        if let Some(sys) = SYSTEM.get() {
+            for c in codes.iter().filter(|c| !there.iter().any(|d| d.code == **c)) {
+                if let Some(k) = (sys.checker)(c) {
+                    s.add_checker(c, k);
+                }
             }
         }
         s.set_own(dictionaries::own_words());

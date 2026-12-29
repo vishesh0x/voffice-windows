@@ -28,6 +28,7 @@ pub fn start(v: &Json) {
     #[cfg(windows)]
     {
         glib::set_date_writer(date);
+        let _ = voffice_app::spelling::SYSTEM.set(crate::spell::SYSTEM);
         voffice_app::print::PRINTER.set(Some(crate::printer::run));
     }
     voffice_draw::meta::init();

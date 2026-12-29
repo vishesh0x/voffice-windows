@@ -10,6 +10,8 @@ pub mod start;
 mod printer;
 #[cfg(windows)]
 mod shell;
+#[cfg(windows)]
+mod spell;
 
 use gtk::{front, glib, wire};
 use std::cell::{Cell, RefCell};

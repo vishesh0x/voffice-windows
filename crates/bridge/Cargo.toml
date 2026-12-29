@@ -14,6 +14,7 @@ doctest = false
 
 [dependencies]
 voffice-app = { path = "../app" }
+documents-core = { workspace = true }
 voffice-files = { workspace = true }
 voffice-draw = { workspace = true }
 voffice-gpu = { workspace = true }
