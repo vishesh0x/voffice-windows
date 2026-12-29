@@ -167,3 +167,66 @@ Part 'narrow' {
     Start-Voffice -w 520 -h 720
     Shot 'narrow-home'
 }
+
+Part 'files' {
+    $f = Copy-File 'corpus\report.docx' 'a report.docx'
+    $g = Copy-File 'corpus\sales.xlsx' 'sales.xlsx'
+    Start-Voffice @($f)
+    # A second start gives its file to the first one.
+    $q = Start-Process $app -ArgumentList "`"$g`"" -PassThru
+    Check 'a second start ends by itself' ($q.WaitForExit(15000))
+    Start-Sleep 2
+    Check 'both files have a window' (@(Roots | Where-Object { $_.Current.Name -match 'report|sales' }).Count -eq 2)
+    Shot 'files-two' -Whole
+    Stop-Voffice
+    Start-Voffice
+    Shot 'files-recent'
+    Press 'sales.xlsx' 'Text'
+    Start-Sleep 2
+    Check 'a recent file opens' (@(Roots | Where-Object { $_.Current.Name -match 'sales' }).Count -eq 1)
+    Stop-Voffice
+    Start-Voffice
+    Keys '^o' 2500
+    Shot 'files-open' -Whole
+    Keys ($f + '{ENTER}') 2500
+    Check 'the open dialog opens a file' (@(Roots | Where-Object { $_.Current.Name -match 'report' }).Count -eq 1)
+    Shot 'files-opened' -Whole
+}
+
+Part 'clipboard' {
+    $g = Copy-File 'corpus\sales.xlsx' 'clip.xlsx'
+    Start-Voffice @($g)
+    Keys '^{HOME}+{DOWN}+{DOWN}+{RIGHT}'
+    Keys '^c' 900
+    $d = [System.Windows.Forms.Clipboard]::GetDataObject()
+    Write-Output "forms: $($d.GetFormats() -join ', ')"
+    $t = [System.Windows.Forms.Clipboard]::GetText()
+    Check "cells come as text with tabs: $($t.Length) letters" ($t -match "`t")
+    Check 'cells come as a table' ([System.Windows.Forms.Clipboard]::GetText('Html') -match '<table')
+    [System.Windows.Forms.Clipboard]::SetText("from outside`tnext cell")
+    Keys '{RIGHT}{RIGHT}{RIGHT}{RIGHT}{RIGHT}^v' 900
+    Shot 'clipboard'
+    Keys '^s' 2000
+    Check 'text from another program goes into cells' ((Zip-Has $g 'from outside') -and (Zip-Has $g 'next cell'))
+}
+
+Part 'large' {
+    # A screen where everything is at 150 %, as on most small computers.
+    $r = [Win]::Percent(150)
+    Write-Output "150 %: $r"
+    if ($r -ne 'ok') { return }
+    Start-Sleep 2
+    try {
+        foreach ($t in 'docx', 'xlsx', 'pptx', 'pdf') {
+            Start-Voffice @("$fixtures\complex\complex.$t") 1500 860
+            Shot "large-$t"
+            Stop-Voffice
+        }
+        Start-Voffice -w 1500 -h 860
+        Shot 'large-home'
+        # The size changes while the program runs.
+        [void][Win]::Percent(100)
+        Start-Sleep 3
+        Shot 'large-back'
+    } finally { [void][Win]::Percent(100) }
+}

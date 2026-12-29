@@ -20,6 +20,30 @@ public static class Win {
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern int GetWindowText(IntPtr w, StringBuilder t, int n);
     [DllImport("user32.dll", CharSet = CharSet.Ansi)] public static extern int ChangeDisplaySettingsA(byte[] mode, uint how);
     [DllImport("user32.dll", CharSet = CharSet.Ansi)] public static extern bool EnumDisplaySettingsA(string dev, int n, byte[] mode);
+    // The size of everything on the first screen, in percent. Windows has no documented call for it; Settings uses these two.
+    [StructLayout(LayoutKind.Sequential)] struct Head { public int type, size; public long adapter; public uint id; }
+    [StructLayout(LayoutKind.Sequential)] struct Get { public Head h; public int min, now, max; }
+    [StructLayout(LayoutKind.Sequential)] struct Set { public Head h; public int to; }
+    [DllImport("user32.dll")] static extern int DisplayConfigGetDeviceInfo(ref Get g);
+    [DllImport("user32.dll")] static extern int DisplayConfigSetDeviceInfo(ref Set s);
+    [DllImport("user32.dll")] static extern int GetDisplayConfigBufferSizes(uint flags, out uint paths, out uint modes);
+    [DllImport("user32.dll")] static extern int QueryDisplayConfig(uint flags, ref uint paths, byte[] p, ref uint modes, byte[] m, IntPtr none);
+    public static string Percent(int want) {
+        int[] steps = { 100, 125, 150, 175, 200, 225, 250, 300, 350, 400, 450, 500 };
+        uint np, nm; GetDisplayConfigBufferSizes(2, out np, out nm);
+        var p = new byte[np * 72]; var m = new byte[nm * 64];
+        int r = QueryDisplayConfig(2, ref np, p, ref nm, m, IntPtr.Zero);
+        if (r != 0 || np == 0) return "no screens: " + r;
+        var h = new Head { adapter = BitConverter.ToInt64(p, 0), id = BitConverter.ToUInt32(p, 8) };
+        var g = new Get { h = h }; g.h.type = -3; g.h.size = Marshal.SizeOf(typeof(Get));
+        r = DisplayConfigGetDeviceInfo(ref g);
+        if (r != 0) return "cannot read: " + r;
+        // The numbers count from the size that Windows recommends.
+        var s = new Set { h = h, to = Array.IndexOf(steps, want) + g.min }; s.h.type = -4; s.h.size = Marshal.SizeOf(typeof(Set));
+        if (s.to > g.max) return "the largest is " + steps[g.max - g.min];
+        r = DisplayConfigSetDeviceInfo(ref s);
+        return r == 0 ? "ok" : "cannot set: " + r;
+    }
     public static string Title(IntPtr w) { var t = new StringBuilder(300); GetWindowText(w, t, 300); return t.ToString(); }
     // The largest screen up to a size. The fields of DEVMODEA: size at 36, width at 108, height at 112.
     public static string Screen(int w, int h) {
