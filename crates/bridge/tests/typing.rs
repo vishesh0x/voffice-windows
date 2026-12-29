@@ -10,6 +10,9 @@ struct Front {
     focus: u64,
 }
 
+/// One program has one home folder, so only one test runs at a time.
+static ONE: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
 impl Front {
     fn open(name: &str) -> Front {
         let file = if name.starts_with('/') { name.to_string() } else { format!("{}/../../core/rust/core/tests/fixtures/complex/{name}", env!("CARGO_MANIFEST_DIR")) };
@@ -92,6 +95,7 @@ impl Front {
 
 #[test]
 fn letters_go_into_the_text_and_the_cells() {
+    let _one = ONE.lock().unwrap_or_else(|e| e.into_inner());
     let mut f = Front::open("complex.docx");
     f.key(0xff50);
     f.letters("Typed-on-Windows ");
@@ -100,6 +104,7 @@ fn letters_go_into_the_text_and_the_cells() {
 
 #[test]
 fn letters_go_into_cells() {
+    let _one = ONE.lock().unwrap_or_else(|e| e.into_inner());
     let mut f = Front::open("complex.xlsx");
     f.key(0xff54);
     f.key(0xff53);
@@ -125,6 +130,7 @@ impl Front {
 
 #[test]
 fn letters_go_into_a_slide() {
+    let _one = ONE.lock().unwrap_or_else(|e| e.into_inner());
     let mut f = Front::open("complex.pptx");
     f.click(420.0, 300.0, 2);
     f.key(0xff57);
@@ -135,6 +141,7 @@ fn letters_go_into_a_slide() {
 #[test]
 #[ignore = "only prints times"]
 fn how_long_a_page_takes() {
+    let _one = ONE.lock().unwrap_or_else(|e| e.into_inner());
     let mut f = Front::open(&std::env::var("FILE").unwrap_or("complex.docx".into()));
     let views: Vec<u64> = f.nodes.iter().filter(|n| n.1 .0 == "Canvas").map(|n| *n.0).collect();
     for n in 0..4 {
