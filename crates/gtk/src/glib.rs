@@ -191,6 +191,10 @@ pub fn timeout_add_local(every: Duration, f: impl FnMut() -> ControlFlow + 'stat
     timer(every, Box::new(f))
 }
 
+pub fn timeout_add_seconds_local(every: u32, f: impl FnMut() -> ControlFlow + 'static) -> SourceId {
+    timer(Duration::from_secs(every.into()), Box::new(f))
+}
+
 pub fn timeout_add_local_once(after: Duration, f: impl FnOnce() + 'static) -> SourceId {
     let mut f = Some(f);
     timer(
@@ -501,7 +505,15 @@ const DAYS: [&str; 7] = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday",
 
 /// A moment in local time.
 #[derive(Clone, Copy, Debug)]
-pub struct DateTime(i64);
+pub struct DateTime(i64, i64);
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct TimeSpan(i64);
+impl TimeSpan {
+    pub fn as_seconds(&self) -> i64 {
+        self.0
+    }
+}
 
 impl DateTime {
     pub fn now_local() -> Result<DateTime, Error> {
@@ -509,10 +521,15 @@ impl DateTime {
         DateTime::from_unix_local(t)
     }
     pub fn from_unix_local(t: i64) -> Result<DateTime, Error> {
-        Ok(DateTime(t + local(t)))
+        let more = local(t);
+        Ok(DateTime(t + more, more))
     }
     pub fn add_days(&self, n: i32) -> Result<DateTime, Error> {
-        Ok(DateTime(self.0 + i64::from(n) * 86400))
+        Ok(DateTime(self.0 + i64::from(n) * 86400, self.1))
+    }
+    /// How far the clock here is from UTC.
+    pub fn utc_offset(&self) -> TimeSpan {
+        TimeSpan(self.1)
     }
     fn date(&self) -> (i64, i64, i64) {
         civil(self.0.div_euclid(86400))
@@ -636,7 +653,7 @@ mod tests {
 
     #[test]
     fn dates() {
-        let d = DateTime(days(2026, 12, 27) * 86400 + 13 * 3600 + 5 * 60 + 9);
+        let d = DateTime(days(2026, 12, 27) * 86400 + 13 * 3600 + 5 * 60 + 9, 0);
         assert_eq!(d.format("%Y-%m-%d %-d %B %H:%M:%S %a %I%p").unwrap(), "2026-12-27 27 December 13:05:09 Sun 01PM");
         assert_eq!((d.year(), d.day_of_year()), (2026, 361));
         assert_eq!(civil(days(2000, 2, 29)), (2000, 2, 29));

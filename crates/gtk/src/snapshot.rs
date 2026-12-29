@@ -14,6 +14,8 @@ pub struct Snapshot {
     /// Which of the open pushes are layers.
     layers: RefCell<Vec<bool>>,
     items: RefCell<Vec<Item>>,
+    /// The last whole picture.
+    whole: RefCell<Option<Texture>>,
     /// Pixels of the screen for each unit, for a thing that must know it.
     pub scale: Cell<f64>,
 }
@@ -21,7 +23,7 @@ pub struct Snapshot {
 impl Snapshot {
     #[allow(clippy::new_without_default)]
     pub fn new() -> Snapshot {
-        Snapshot { cr: cairo::Context::recording(), lent: RefCell::default(), layers: RefCell::default(), items: RefCell::default(), scale: Cell::new(1.0) }
+        Snapshot { cr: cairo::Context::recording(), lent: RefCell::default(), layers: RefCell::default(), items: RefCell::default(), whole: RefCell::default(), scale: Cell::new(1.0) }
     }
     fn settle(&self) {
         if let Some(c) = self.lent.take() {
@@ -80,6 +82,11 @@ impl Snapshot {
         self.lent.replace(Some(c.clone()));
         c
     }
+    /// A picture with another size of its own. Only for a snapshot that has one picture.
+    pub fn to_paintable(self, size: Option<&crate::graphene::Size>) -> Option<Texture> {
+        let t = self.whole.take()?;
+        Some(size.map_or(t.clone(), |s| t.with_size(s.width(), s.height())))
+    }
     pub fn append_texture(&self, t: &Texture, r: &Rect) {
         self.append_scaled_texture(t, ScalingFilter::Linear, r);
     }
@@ -88,6 +95,7 @@ impl Snapshot {
         if t.width() == 0 || t.height() == 0 {
             return;
         }
+        self.whole.replace(Some(t.clone()));
         self.save();
         self.cr.translate(r.x().into(), r.y().into());
         self.cr.scale(f64::from(r.width()) / f64::from(t.width()), f64::from(r.height()) / f64::from(t.height()));

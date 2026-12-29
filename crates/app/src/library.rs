@@ -41,14 +41,14 @@ const TEMPLATES: [(&str, Family, &str, &str); 17] = [
     ("doc:resume", Family::Word, "Résumé", "Work, school and skills"),
     ("doc:meeting", Family::Word, "Meeting notes", "Agenda, notes, next steps"),
     ("doc:report", Family::Word, "Report", "Summary, parts and a table"),
-    ("doc:proposal", Family::Word, "Proposal", "Goal, plan and price"),
-    ("sheet:budget", Family::Sheet, "Budget", "Money in and money out"),
+    ("doc:proposal", Family::Word, "Project proposal", "Goal, plan and price"),
+    ("sheet:budget", Family::Sheet, "Monthly budget", "Money in and money out"),
     ("sheet:invoice", Family::Sheet, "Invoice", "Lines, tax and total"),
-    ("sheet:tasks", Family::Sheet, "Task list", "Who does what, by when"),
-    ("sheet:grades", Family::Sheet, "Grades", "Marks and averages"),
-    ("sheet:expenses", Family::Sheet, "Expenses", "Receipts for a trip"),
-    ("slides:pitch", Family::Slides, "Pitch", "An idea in a few slides"),
-    ("slides:update", Family::Slides, "Status update", "Done, doing, next"),
+    ("sheet:tasks", Family::Sheet, "Task tracker", "Who does what, by when"),
+    ("sheet:grades", Family::Sheet, "Grade book", "Marks and averages"),
+    ("sheet:expenses", Family::Sheet, "Expense report", "Receipts for a trip"),
+    ("slides:pitch", Family::Slides, "Pitch deck", "An idea in a few slides"),
+    ("slides:update", Family::Slides, "Project update", "Done, doing, next"),
     ("slides:lesson", Family::Slides, "Lesson", "Goals, steps, practice"),
     ("slides:event", Family::Slides, "Event", "When, where and what"),
 ];
@@ -423,7 +423,7 @@ impl Library {
             self.split.bind_property("collapsed", &l, "visible").invert_boolean().sync_create().build();
             b.append(&l);
         }
-        let star = ui::icon_button(if e.starred { "starred-symbolic" } else { "non-starred-symbolic" }, if e.starred { "Take the star off" } else { "Star" }, "");
+        let star = ui::icon_button(if e.starred { "starred-symbolic" } else { "non-starred-symbolic" }, if e.starred { "Remove star" } else { "Star" }, "");
         star.set_valign(gtk::Align::Center);
         let (p, on) = (e.path.clone(), !e.starred);
         star.connect_clicked(move |_| {
@@ -462,7 +462,7 @@ impl Library {
             });
         });
         ui::enable(&g, "trash", there);
-        let m = ui::menu_button("view-more-symbolic", "More", &[("Show in folder", "row.folder"), ("Take off this list", "row.forget"), ("", ""), ("Move to Trash…", "row.trash")]);
+        let m = ui::menu_button("view-more-symbolic", "More", &[("Show in folder", "row.folder"), ("Remove from recents", "row.forget"), ("", ""), ("Move to Trash…", "row.trash")]);
         m.set_valign(gtk::Align::Center);
         m.insert_action_group("row", Some(&g));
         b.append(&m);
@@ -486,7 +486,7 @@ impl Library {
             col.append(&st);
             if !small {
                 // The top of the page looks out of the lower edge of a small desk.
-                let pic = gtk::Picture::builder().content_fit(gtk::ContentFit::Contain).can_shrink(true).height_request(118).margin_top(12).margin_start(18).margin_end(18).valign(gtk::Align::End).accessible_role(gtk::AccessibleRole::Presentation).build();
+                let pic = gtk::Picture::builder().content_fit(gtk::ContentFit::Cover).can_shrink(true).height_request(92).margin_top(12).margin_start(18).margin_end(18).valign(gtk::Align::End).accessible_role(gtk::AccessibleRole::Presentation).build();
                 pic.add_css_class("tile-page");
                 template_thumb(id, *family, &pic);
                 let desk = gtk::Box::builder().orientation(gtk::Orientation::Vertical).margin_top(4).overflow(gtk::Overflow::Hidden).build();
@@ -563,10 +563,18 @@ fn thumb(path: &Path, pic: &gtk::Picture) {
     });
 }
 
+/// The picture with the natural size of a small card. At its own size only one card fits beside another.
+fn as_card(t: &gdk::Texture) -> Option<gdk::Paintable> {
+    let (w, h) = (150.0, 150.0 * t.height() as f32 / t.width().max(1) as f32);
+    let s = gtk::Snapshot::new();
+    s.append_texture(t, &gtk::graphene::Rect::new(0.0, 0.0, w, h));
+    s.to_paintable(Some(&gtk::graphene::Size::new(w, h)))
+}
+
 fn template_thumb(id: &'static str, family: Family, pic: &gtk::Picture) {
     let key = PathBuf::from(id);
     if let Some(t) = THUMBS.with(|t| t.borrow().get(&key).cloned()) {
-        pic.set_paintable(Some(&t));
+        pic.set_paintable(as_card(&t).as_ref());
         return;
     }
     let pic = pic.downgrade();
@@ -585,7 +593,7 @@ fn template_thumb(id: &'static str, family: Family, pic: &gtk::Picture) {
         })
         .await;
         if let (Ok(Some(t)), Some(p)) = (made, pic.upgrade()) {
-            p.set_paintable(Some(&t));
+            p.set_paintable(as_card(&t).as_ref());
             THUMBS.with(|m| m.borrow_mut().insert(key, t));
         }
     });

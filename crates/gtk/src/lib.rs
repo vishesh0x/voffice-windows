@@ -50,6 +50,19 @@ pub mod graphene {
         }
     }
     #[derive(Clone, Copy, Debug, PartialEq, Default)]
+    pub struct Size(f32, f32);
+    impl Size {
+        pub fn new(w: f32, h: f32) -> Size {
+            Size(w, h)
+        }
+        pub fn width(&self) -> f32 {
+            self.0
+        }
+        pub fn height(&self) -> f32 {
+            self.1
+        }
+    }
+    #[derive(Clone, Copy, Debug, PartialEq, Default)]
     pub struct Point(f32, f32);
     impl Point {
         pub fn new(x: f32, y: f32) -> Point {

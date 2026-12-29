@@ -148,7 +148,7 @@ fn plain(v: &Value) -> Json {
         Value::Obj(o) => json!({ "o": o.id() }),
         Value::Any(_) => match v.get::<gdk::Texture>() {
             Ok(t) => {
-                let j = json!({ "t": t.id(), "w": t.width(), "h": t.height() });
+                let j = json!({ "t": t.id(), "w": t.natural().0, "h": t.natural().1 });
                 with(|w| w.pictures.borrow_mut().insert(t.id(), t));
                 j
             }

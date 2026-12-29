@@ -9,6 +9,7 @@ use voffice_files::Content;
 
 fn main() -> ExitCode {
     voffice_draw::meta::init();
+    voffice_app::set_clock();
     let args: Vec<std::ffi::OsString> = std::env::args_os().skip(1).collect();
     match cli::parse(&args) {
         Ok(Action::Help) => {

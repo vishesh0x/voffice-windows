@@ -32,6 +32,7 @@ pub fn start(v: &Json) {
     }
     voffice_draw::meta::init();
     adw::StyleManager::default().system(v["dark"] == true, v["contrast"] == true);
+    voffice_app::set_clock();
     let app = voffice_app::app(Default::default());
     app.register();
     APP.with(|a| a.replace(Some(app)));

@@ -188,7 +188,7 @@ struct Pixels {
 
 /// A picture that any thread can make and hold.
 #[derive(Clone)]
-pub struct Texture(Arc<Pixels>);
+pub struct Texture(Arc<Pixels>, Option<(f32, f32)>);
 pub type Paintable = Texture;
 
 #[derive(Clone, Copy, PartialEq, Debug)]
@@ -228,7 +228,15 @@ impl PartialEq for Texture {
 impl Texture {
     pub(crate) fn make(w: i32, h: i32, data: Vec<u8>) -> Texture {
         static N: AtomicU64 = AtomicU64::new(1);
-        Texture(Arc::new(Pixels { id: N.fetch_add(1, Ordering::Relaxed), w, h, data }))
+        Texture(Arc::new(Pixels { id: N.fetch_add(1, Ordering::Relaxed), w, h, data }), None)
+    }
+    /// The same picture, that asks for this much room on the screen.
+    pub(crate) fn with_size(&self, w: f32, h: f32) -> Texture {
+        Texture(self.0.clone(), Some((w, h)))
+    }
+    /// The room that it asks for.
+    pub(crate) fn natural(&self) -> (f32, f32) {
+        self.1.unwrap_or((self.0.w as f32, self.0.h as f32))
     }
     pub fn static_type() -> Type {
         Type("picture")
