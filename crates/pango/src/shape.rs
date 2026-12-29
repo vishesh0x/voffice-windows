@@ -287,6 +287,7 @@ pub(crate) fn heights(f: &Face, size: f64, line: Option<i32>) -> (f64, f64, f64)
 
 /// Shapes some letters. Gives the clusters in the order of the text, and their glyphs.
 fn shape(text: &str, range: Range<usize>, how: &How, rtl: bool) -> (Vec<Cluster>, Rc<Vec<Mark>>) {
+    let _t = crate::spent::Spent::on(4);
     thread_local!(static BUFFER: RefCell<Buffer> = RefCell::new(Buffer::new()));
     let part = &text[range.clone()];
     BUFFER.with(|b| {

@@ -1,5 +1,6 @@
 //! The fonts: which file shows which letter, and the sizes of its lines.
 
+use crate::spent::Spent;
 use crate::{FontDescription, Style};
 use cairo::Font;
 use fontique::{Attributes, Blob, Collection, CollectionOptions, FallbackKey, FontStyle, FontWeight, FontWidth, GenericFamily, QueryFamily, QueryFont, QueryStatus, Script, SourceCache};
@@ -146,6 +147,7 @@ impl Mine {
     }
 
     fn face(&mut self, q: &QueryFont) -> Option<Rc<Face>> {
+        let _t = Spent::on(3);
         let (bold, lean) = (q.synthesis.embolden(), q.synthesis.skew().is_some());
         let axes: Vec<([u8; 4], f32)> = q.synthesis.variation_settings().map(|(t, v)| (t.to_bytes(), v)).collect();
         let heavy = axes.iter().find(|a| &a.0 == b"wght").map_or(0, |a| a.1 as u32);
@@ -171,6 +173,7 @@ impl Mine {
 
     /// The fonts of some families, one of each, that `ok` takes; it says true to stop.
     fn query<'a>(&mut self, names: impl IntoIterator<Item = QueryFamily<'a>>, at: Attributes, back: Option<Script>, mut ok: impl FnMut(&QueryFont) -> bool) {
+        let _t = Spent::on(1);
         self.fresh();
         let (Some(all), source) = (self.all.as_mut(), self.source.get_or_insert_with(SourceCache::new_shared)) else { return };
         let mut q = all.query(source);
@@ -229,6 +232,7 @@ pub(crate) fn set_of(d: &FontDescription) -> Rc<FontSet> {
         if let Some(s) = m.sets.get(&key) {
             return s.clone();
         }
+        let _t = Spent::on(0);
         let at = attributes(d);
         let mut found: Vec<QueryFont> = Vec::new();
         m.query(d.family.split(',').map(str::trim).filter(|n| !n.is_empty()).map(family), at, None, |f| {
@@ -257,6 +261,7 @@ pub(crate) fn set_of(d: &FontDescription) -> Rc<FontSet> {
 /// The families that can have a letter which the fonts of its script do not have.
 #[cfg(windows)]
 fn others(c: char, _: Option<&mut Collection>) -> Vec<String> {
+    let _t = Spent::on(2);
     crate::system::family_for(c).into_iter().collect()
 }
 #[cfg(not(windows))]

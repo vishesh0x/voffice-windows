@@ -101,3 +101,18 @@ fn letters_go_into_cells() {
     f.key(0xff52);
     assert!(f.reads().contains("Windows person"), "{}", f.reads());
 }
+
+#[test]
+#[ignore = "only prints times"]
+fn how_long_a_page_takes() {
+    let mut f = Front::open(&std::env::var("FILE").unwrap_or("complex.docx".into()));
+    let views: Vec<u64> = f.nodes.iter().filter(|n| n.1 .0 == "Canvas").map(|n| *n.0).collect();
+    for n in 0..4 {
+        for v in &views {
+            let t = std::time::Instant::now();
+            let k = gtk::front::frame(*v, 1.0).map(|f| f.items.len());
+            println!("{n} canvas {v}: {:?} {k:?} {}", t.elapsed(), gtk::pango::spent());
+        }
+        f.letters("a");
+    }
+}

@@ -10,10 +10,12 @@ pub mod glib;
 mod layout;
 mod line;
 mod shape;
+mod spent;
 #[cfg(windows)]
 mod system;
 
 pub use attrs::*;
+pub use spent::spent;
 pub use fonts::{add_font_data, add_font_file, families, font_with, has_family, Face, FontMetrics};
 pub use layout::{Layout, LayoutIter};
 pub use line::{Analysis, FontOf, GlyphItem, Item, LayoutLine, Part, XToIndex};

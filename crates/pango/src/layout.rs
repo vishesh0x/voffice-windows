@@ -293,6 +293,7 @@ fn paragraphs(text: &str, single: bool) -> Vec<(Range<usize>, usize)> {
 
 /// Where a line may end: the bytes before which a new line can start.
 fn breaks(text: &str) -> Vec<usize> {
+    let _t = crate::spent::Spent::on(5);
     if text.is_ascii() && !text.contains(|c: char| c.is_ascii_punctuation()) {
         // Plain words: after each group of spaces.
         let b = text.as_bytes();

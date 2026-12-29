@@ -233,7 +233,8 @@ pub(crate) mod screen {
     pub unsafe fn show(id: u64, panel: *mut c_void, scale: f64) -> bool {
         let mut slow = voffice_gpu::Slow::new();
         let Some(frame) = front::frame(id, scale) else { return true };
-        slow.say(|| "what the view shows".into());
+        let spent = gtk::pango::spent();
+        slow.say(|| format!("what the view shows ({spent})"));
         let go = || {
             with_gpu(|gpu| {
                 PANELS.with(|p| {
