@@ -5,6 +5,16 @@ namespace Voffice;
 /// <summary>Calls of Windows that WinUI has no name for.</summary>
 static partial class Native
 {
+    [LibraryImport("kernel32", StringMarshalling = StringMarshalling.Utf16)] private static unsafe partial uint GetLongPathNameW(string from, char* to, uint size);
+    /// <summary>The whole path of a file, without short names like PROGRA~1, so that each file has one name in the lists.</summary>
+    public static unsafe string Long(string p)
+    {
+        p = Path.GetFullPath(p);
+        if (!p.Contains('~')) return p;
+        var to = stackalloc char[1024];
+        var n = GetLongPathNameW(p, to, 1024);
+        return n is > 0 and < 1024 ? new string(to, 0, (int)n) : p;
+    }
     [LibraryImport("user32")] public static partial uint GetDpiForWindow(nint w);
     [LibraryImport("user32")] public static partial uint GetDoubleClickTime();
     [LibraryImport("user32")] public static partial uint GetCaretBlinkTime();

@@ -141,6 +141,9 @@ static class Keyboard
         return (mods & 1) != 0 && Native.Letter((uint)k, true) is { } upper && !char.IsLetterOrDigit(upper) && w.Send("key", new JsonObject { ["char"] = upper.ToString(), ["mods"] = mods, ["late"] = late });
     }
 
+    /// <summary>The control with the focus. A window that closes has no root any more.</summary>
+    public static object? Focused(FrameworkElement e) => e.XamlRoot is { } r ? FocusManager.GetFocusedElement(r) : null;
+
     static bool Alone(VirtualKey k) => k is VirtualKey.Shift or VirtualKey.Control or VirtualKey.Menu or VirtualKey.LeftShift or VirtualKey.RightShift or VirtualKey.LeftControl or VirtualKey.RightControl or VirtualKey.LeftMenu or VirtualKey.RightMenu or VirtualKey.LeftWindows or VirtualKey.RightWindows or VirtualKey.CapitalLock or VirtualKey.NumberKeyLock;
 
     public static void Listen(WindowNode w, FrameworkElement root)
@@ -163,7 +166,7 @@ static class Keyboard
         root.CharacterReceived += (_, e) =>
         {
             // Fields write their own letters. A view that takes text has a field too.
-            var at = FocusManager.GetFocusedElement(root.XamlRoot);
+            var at = Focused(root);
             if (at is TextBox or PasswordBox or RichEditBox || e.Character < ' ' || e.Character == 127 || (Mods() & 4) != 0 && !Down(VirtualKey.RightMenu)) return;
             if (at is ComboBox or ListViewItem or Button && e.Character == ' ') return;
             if (w.Send("key", new JsonObject { ["char"] = e.Character.ToString(), ["mods"] = Mods() & 1 })) e.Handled = true;
@@ -171,7 +174,7 @@ static class Keyboard
         root.GotFocus += (_, e) => Node.Of(e.OriginalSource)?.Send("focus");
         root.LostFocus += (_, e) =>
         {
-            if (FocusManager.GetFocusedElement(root.XamlRoot) is null) Node.Of(e.OriginalSource)?.Send("unfocus");
+            if (Focused(root) is null) Node.Of(e.OriginalSource)?.Send("unfocus");
         };
     }
 }

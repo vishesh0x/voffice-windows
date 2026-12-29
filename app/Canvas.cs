@@ -382,6 +382,7 @@ sealed partial class CanvasNode : Node
         if (Environment.TickCount64 - gave > 300) given = 0;
         if (held.Length > 400 && !composing) Empty();
         var letter = new Waits(c);
+        typing = this;
         waiting.Add(letter);
         var wait = ink.DispatcherQueue.CreateTimer();
         wait.Interval = TimeSpan.FromMilliseconds(60);
@@ -397,9 +398,31 @@ sealed partial class CanvasNode : Node
         wait.Start();
     }
 
+    /// <summary>
+    /// Gives all letters that were typed until now to the library. A key or a click after them must not come first, also when the
+    /// program was busy and all of them came at once.
+    /// </summary>
+    public static void FlushAll() => typing?.Flush();
+    static CanvasNode? typing;
+
+    void Flush()
+    {
+        if (ink is null || composing) return;
+        Written();
+        if (waiting.Count == 0) return;
+        var t = string.Concat(waiting.Select(w => w.C));
+        waiting.Clear();
+        if (Environment.TickCount64 - gave > 300) given = 0;
+        given += t.Length;
+        gave = Environment.TickCount64;
+        Commit(t);
+    }
+
     void Empty()
     {
-        (held, before, given, composing) = ("", "", 0, false);
+        Flush();
+        if (Environment.TickCount64 - gave > 300) given = 0;
+        (held, before, composing) = ("", "", false);
         if (ink is not null && ink.Text.Length > 0) ink.Text = "";
     }
 

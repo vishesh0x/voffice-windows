@@ -147,7 +147,12 @@ abstract class Node
     }
     public virtual void Call(string name, JsonElement v) { }
 
-    public bool Send(string name, JsonNode? v = null) => Link.Send(this, name, v);
+    public bool Send(string name, JsonNode? v = null)
+    {
+        // What was typed before this comes before it.
+        if (name is "key" or "press" or "click" or "menu" or "close") CanvasNode.FlushAll();
+        return Link.Send(this, name, v);
+    }
     protected static bool Quiet => Link.Quiet > 0;
 
     // ------------------------------------------------------------ layout

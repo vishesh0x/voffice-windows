@@ -12,8 +12,8 @@ struct Front {
 
 impl Front {
     fn open(name: &str) -> Front {
-        let file = format!("{}/../../core/rust/core/tests/fixtures/complex/{name}", env!("CARGO_MANIFEST_DIR"));
-        std::env::set_var("VOFFICE_HOME", std::env::temp_dir().join(format!("voffice-typing-{}-{name}", std::process::id())));
+        let file = if name.starts_with('/') { name.to_string() } else { format!("{}/../../core/rust/core/tests/fixtures/complex/{name}", env!("CARGO_MANIFEST_DIR")) };
+        std::env::set_var("VOFFICE_HOME", std::env::temp_dir().join(format!("voffice-typing-{}-{}", std::process::id(), name.replace('/', "_"))));
         wire::set_query(|q| if q.contains("\"here\"") { Some("true".into()) } else { None });
         voffice_native::start::start(&json!({ "languages": ["en-US"], "files": [file] }));
         let mut f = Front::default();
@@ -100,6 +100,29 @@ fn letters_go_into_cells() {
     f.key(0xff0d);
     f.key(0xff52);
     assert!(f.reads().contains("Windows person"), "{}", f.reads());
+}
+
+impl Front {
+    /// Clicks on the view of the slides.
+    fn click(&mut self, x: f64, y: f64, times: u32) {
+        let id = *self.nodes.iter().find(|n| n.1 .0 == "Canvas" && n.1 .1["reads"] == true).unwrap().0;
+        gtk::front::frame(id, 1.0);
+        self.send(id, "move", json!({ "x": x, "y": y, "mods": 0 }));
+        for clicks in 1..=times {
+            self.send(id, "press", json!({ "x": x, "y": y, "mods": 0, "button": 1, "clicks": clicks }));
+            self.send(id, "release", json!({ "x": x, "y": y, "mods": 0, "button": 1, "clicks": clicks }));
+        }
+        self.focus = id;
+    }
+}
+
+#[test]
+fn letters_go_into_a_slide() {
+    let mut f = Front::open("complex.pptx");
+    f.click(420.0, 300.0, 2);
+    f.key(0xff57);
+    f.letters(" on Windows");
+    assert!(f.reads().contains("COMPLEX-PPTX-TITLE on Windows"), "{}", f.reads());
 }
 
 #[test]

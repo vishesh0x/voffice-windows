@@ -26,7 +26,9 @@ Part 'word' {
     $v = (View).Current.BoundingRectangle
     Click ($v.X + $v.Width / 2) ($v.Y + $v.Height * 0.45)
     Focused 'in the document'
-    Keys '{HOME}Typed-on-Windows {+}1 '
+    Keys '{HOME}T' 1500
+    Stack
+    Keys 'yped-on-Windows {+}1 '
     Check 'a screen reader gets the new text' ((Reads) -match 'Typed-on-Windows \+1')
     Trace
     $env:VOFFICE_TRACE = $null
@@ -128,7 +130,7 @@ Part 'pdf' {
     $v = (View).Current.BoundingRectangle
     Drag ($v.X + 200) ($v.Y + 120) ($v.X + 480) ($v.Y + 240)
     Shot 'pdf-select'
-    Press 'Draw'
+    Press 'Pen'
     Drag ($v.X + 120) ($v.Y + 300) ($v.X + 360) ($v.Y + 420)
     Shot 'pdf-pen'
     To ($v.X + $v.Width / 2) ($v.Y + $v.Height / 2)
@@ -173,7 +175,7 @@ Part 'files' {
     $g = Copy-File 'corpus\sales.xlsx' 'sales.xlsx'
     Start-Voffice @($f)
     # A second start gives its file to the first one.
-    $q = Start-Process $app -ArgumentList "`"$g`"" -PassThru
+    $q = Start-Process $app -ArgumentList "`"$(Split-Path $g -Leaf)`"" -WorkingDirectory (Split-Path $g) -PassThru
     Check 'a second start ends by itself' ($q.WaitForExit(15000))
     Start-Sleep 2
     Check 'both files have a window' (@(Roots | Where-Object { $_.Current.Name -match 'report|sales' }).Count -eq 2)
@@ -188,7 +190,7 @@ Part 'files' {
     Start-Voffice
     Keys '^o' 2500
     Shot 'files-open' -Whole
-    Keys ($f + '{ENTER}') 2500
+    Keys (($f -replace '~', '{~}') + '{ENTER}') 2500
     Check 'the open dialog opens a file' (@(Roots | Where-Object { $_.Current.Name -match 'report' }).Count -eq 1)
     Shot 'files-opened' -Whole
 }

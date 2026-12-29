@@ -21,7 +21,7 @@ public static class Win {
     [DllImport("user32.dll", CharSet = CharSet.Ansi)] public static extern int ChangeDisplaySettingsA(byte[] mode, uint how);
     [DllImport("user32.dll", CharSet = CharSet.Ansi)] public static extern bool EnumDisplaySettingsA(string dev, int n, byte[] mode);
     // The size of everything on the first screen, in percent. Windows has no documented call for it; Settings uses these two.
-    [StructLayout(LayoutKind.Sequential)] struct Head { public int type, size; public long adapter; public uint id; }
+    [StructLayout(LayoutKind.Sequential)] struct Head { public int type, size; public uint low; public int high; public uint id; }
     [StructLayout(LayoutKind.Sequential)] struct Get { public Head h; public int min, now, max; }
     [StructLayout(LayoutKind.Sequential)] struct Set { public Head h; public int to; }
     [DllImport("user32.dll")] static extern int DisplayConfigGetDeviceInfo(ref Get g);
@@ -34,7 +34,7 @@ public static class Win {
         var p = new byte[np * 72]; var m = new byte[nm * 64];
         int r = QueryDisplayConfig(2, ref np, p, ref nm, m, IntPtr.Zero);
         if (r != 0 || np == 0) return "no screens: " + r;
-        var h = new Head { adapter = BitConverter.ToInt64(p, 0), id = BitConverter.ToUInt32(p, 8) };
+        var h = new Head { low = BitConverter.ToUInt32(p, 0), high = BitConverter.ToInt32(p, 4), id = BitConverter.ToUInt32(p, 8) };
         var g = new Get { h = h }; g.h.type = -3; g.h.size = Marshal.SizeOf(typeof(Get));
         r = DisplayConfigGetDeviceInfo(ref g);
         if (r != 0) return "cannot read: " + r;
@@ -134,6 +134,14 @@ function Faults {
 }
 
 # ---------------------------------------------------------------- controls
+
+# What the program does at this moment. For a program that is busy and should not be.
+function Stack {
+    $cdb = 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\cdb.exe'
+    if (-not (Test-Path $cdb)) { Write-Output 'no debugger here'; return }
+    Write-Output 'STACK'
+    & $cdb -pv -p $script:p.Id -lines -c '.symopt+0x10;~0kn 70;qd' 2>&1 | Select-String '^[0-9a-f]{2} |rror' | Select-Object -First 80 | ForEach-Object { "$_" }
+}
 
 function Trace {
     $f = Join-Path $env:VOFFICE_HOME 'state\trace.txt'

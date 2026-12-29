@@ -22,14 +22,20 @@ sealed partial class App : Application, IXamlMetadataProvider
     static int Main(string[] args)
     {
         // The options without a window are in voffice-cli.exe, which can write to a console.
-        files = [.. args.Where(a => !a.StartsWith('-')).Select(Path.GetFullPath)];
+        files = [.. args.Where(a => !a.StartsWith('-')).Select(Native.Long)];
         AppDomain.CurrentDomain.UnhandledException += (_, e) => Log.Write(e.ExceptionObject);
         WinRT.ComWrappersSupport.InitializeComWrappers();
         Native.SetCurrentProcessExplicitAppUserModelID("in.visheshraghuvanshi.Voffice");
         var one = AppInstance.FindOrRegisterForKey(Environment.GetEnvironmentVariable("VOFFICE_HOME") ?? "Voffice");
         if (!one.IsCurrent)
         {
-            // The program runs already, so it opens these files too.
+            // The program runs already, so it opens these files too. It gets the words of the command line only, and it is in
+            // another folder, so a short name needs its whole path first.
+            if (args.Any(a => !a.StartsWith('-') && !Path.IsPathFullyQualified(a)) && Environment.ProcessPath is { } me)
+            {
+                global::System.Diagnostics.Process.Start(me, files);
+                return 0;
+            }
             Send(one, AppInstance.GetCurrent().GetActivatedEventArgs());
             return 0;
         }
@@ -67,7 +73,7 @@ sealed partial class App : Application, IXamlMetadataProvider
     static string[] Files(AppActivationArguments e)
     {
         if (e.Data is not global::Windows.ApplicationModel.Activation.ILaunchActivatedEventArgs l) return [];
-        return [.. Words(l.Arguments).Skip(1).Where(a => !a.StartsWith('-') && File.Exists(a))];
+        return [.. Words(l.Arguments).Skip(1).Where(a => !a.StartsWith('-') && File.Exists(a)).Select(Native.Long)];
     }
 
     static IEnumerable<string> Words(string line)
