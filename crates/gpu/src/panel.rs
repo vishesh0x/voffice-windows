@@ -1,5 +1,8 @@
 //! The pixels of a SwapChainPanel, the place in a WinUI window where Voffice draws by itself.
 
+// The names are those of Windows.
+#![allow(non_snake_case)]
+
 use crate::{Frame, Gpu};
 use std::ffi::c_void;
 use windows::core::{interface, IUnknown, IUnknown_Vtbl, Interface, Result, HRESULT};
@@ -10,7 +13,6 @@ use windows::Win32::Graphics::Dxgi::*;
 
 /// The way of WinUI 3 (not of older UWP) to give a panel its pixels.
 #[interface("63aad0b8-7c24-40ff-85a8-640d944cc325")]
-#[allow(non_snake_case)]
 unsafe trait ISwapChainPanelNative: IUnknown {
     fn SetSwapChain(&self, chain: *mut c_void) -> HRESULT;
 }
