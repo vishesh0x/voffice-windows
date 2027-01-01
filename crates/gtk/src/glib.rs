@@ -67,6 +67,8 @@ thread_local!(static LOOP: Loop = Loop::default());
 
 /// The tasks that can go on.
 static READY: Mutex<VecDeque<u64>> = Mutex::new(VecDeque::new());
+/// Work from other threads.
+static MAIN: Mutex<Vec<Box<dyn FnOnce() + Send>>> = Mutex::new(Vec::new());
 static BELL: OnceLock<fn()> = OnceLock::new();
 
 /// `f` runs on any thread when there is work for the loop.
@@ -208,6 +210,12 @@ pub fn timeout_add_local_once(after: Duration, f: impl FnOnce() + 'static) -> So
     )
 }
 
+/// From any thread: `f` runs in the thread of the screens.
+pub fn idle_add_once(f: impl FnOnce() + Send + 'static) {
+    MAIN.lock().unwrap_or_else(|e| e.into_inner()).push(Box::new(f));
+    ring();
+}
+
 pub fn idle_add_local_once(f: impl FnOnce() + 'static) {
     // At the end of a thread the loop is gone, and so is all that could wait for it.
     let _ = LOOP.try_with(|l| l.idle.borrow_mut().push_back(Box::new(f)));
@@ -289,6 +297,11 @@ pub fn run_ready() -> bool {
             }
         }
         LOOP.with(|l| l.ended.borrow_mut().clear());
+        let far = std::mem::take(&mut *MAIN.lock().unwrap_or_else(|e| e.into_inner()));
+        for f in far {
+            now = true;
+            f();
+        }
         let idle = LOOP.with(|l| std::mem::take(&mut *l.idle.borrow_mut()));
         for f in idle {
             now = true;
@@ -304,7 +317,7 @@ pub fn run_ready() -> bool {
 
 /// How long the loop can sleep: None until something rings the bell.
 pub fn next_wake() -> Option<Duration> {
-    if LOOP.with(|l| !l.idle.borrow().is_empty()) || !READY.lock().unwrap_or_else(|e| e.into_inner()).is_empty() {
+    if LOOP.with(|l| !l.idle.borrow().is_empty()) || !READY.lock().unwrap_or_else(|e| e.into_inner()).is_empty() || !MAIN.lock().unwrap_or_else(|e| e.into_inner()).is_empty() {
         return Some(Duration::ZERO);
     }
     LOOP.with(|l| l.timers.borrow().keys().next().map(|k| k.0.saturating_duration_since(Instant::now())))

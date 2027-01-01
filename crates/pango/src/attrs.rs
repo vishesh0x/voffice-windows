@@ -147,6 +147,8 @@ pub(crate) enum What {
     /// Only for the labels of the screens.
     Grow(f64),
     Family(Rc<str>),
+    Weight(Weight),
+    Slant(Style),
 }
 
 /// The look of a part of a text. Places are bytes.
@@ -202,6 +204,12 @@ kinds!(AttrInt AttrColor AttrFontDesc AttrShape AttrFontFeatures AttrFloat AttrS
 impl AttrInt {
     fn of(w: What) -> AttrInt {
         AttrInt(Attribute::all(w))
+    }
+    pub fn new_weight(w: Weight) -> AttrInt {
+        AttrInt::of(What::Weight(w))
+    }
+    pub fn new_style(s: Style) -> AttrInt {
+        AttrInt::of(What::Slant(s))
     }
     pub fn new_underline(u: Underline) -> AttrInt {
         AttrInt::of(What::Underline(u))
@@ -295,6 +303,12 @@ impl AttrList {
         let i = l.partition_point(|q| q.from <= a.from);
         l.insert(i, a);
     }
+    /// Whether the whole text is bold and slanted, and its colour, for a label.
+    pub fn letters(&self) -> (bool, bool, Option<[u16; 3]>) {
+        let l = self.0.borrow();
+        let ink = l.iter().find_map(|a| if let What::Fore(c) = a.what { Some(c) } else { None });
+        (l.iter().any(|a| a.what == What::Weight(Weight::Bold)), l.iter().any(|a| a.what == What::Slant(Style::Italic)), ink)
+    }
     /// The scale and the family that the whole text has, for a label.
     pub fn whole(&self) -> (Option<f64>, Option<String>) {
         let l = self.0.borrow();
@@ -353,6 +367,8 @@ impl Look {
     fn put(&mut self, w: &What) {
         match w {
             What::Font(d) => self.desc = d.clone(),
+            What::Weight(w) => self.desc.set_weight(*w),
+            What::Slant(s) => self.desc.set_style(*s),
             What::Fore(c) => self.fore = Some(*c),
             What::Back(c) => self.back = Some(*c),
             What::Alpha(a) => self.alpha = Some(*a),

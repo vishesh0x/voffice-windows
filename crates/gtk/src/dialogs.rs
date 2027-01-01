@@ -31,8 +31,14 @@ impl Dialog {
     pub fn new() -> Dialog {
         new()
     }
+    pub fn add_breakpoint(&self, b: crate::controls::Breakpoint) {
+        self.part("breaks", || RefCell::new(Vec::<crate::controls::Breakpoint>::new())).borrow_mut().push(b);
+    }
     pub fn set_child(&self, w: Option<&impl IsA<Widget>>) {
         self.set_kid("child", w.map(|w| w.upcast_ref::<Widget>()));
+    }
+    pub fn title(&self) -> GString {
+        self.get("title").str().unwrap_or_default().into()
     }
     pub fn set_title(&self, t: &str) {
         self.set("title", t.to_value());
@@ -179,6 +185,9 @@ impl AlertDialog {
     }
 }
 impl Answer {
+    pub fn label(&self) -> GString {
+        self.words("label").into()
+    }
     pub(crate) fn press(&self) {
         if !self.is_sensitive() {
             return;

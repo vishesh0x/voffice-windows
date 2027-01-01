@@ -23,7 +23,7 @@ pub use cairo;
 pub use pango;
 
 pub use controls::*;
-pub use dialogs::{ColorDialog, FileDialog, FileLauncher, License, UriLauncher};
+pub use dialogs::{Answer, ColorDialog, FileDialog, FileLauncher, License, UriLauncher};
 pub use input::*;
 pub use snapshot::Snapshot;
 pub use text::{TextBuffer, TextIter, TextView};
@@ -87,6 +87,7 @@ pub mod gsk {
 }
 
 pub mod prelude {
+    pub use crate::controls::{EntryExt, PopoverExt};
     pub use crate::gio::ActionMapExt;
     pub use crate::object::{Cast, CastNone, IsA, ObjectExt, ObjectType};
     pub use crate::value::{ToValue, ToVariant};

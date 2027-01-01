@@ -87,6 +87,10 @@ msgstr "हर रिकॉर्ड के लिए एक फ़ाइल…"
 msgid "A large, light text across each page."
 msgstr "हर पृष्ठ पर एक बड़ा, हल्का पाठ।"
 
+#: crates/app/src/macro_list.rs
+msgid "A macro is a small program that does the same steps for you each time."
+msgstr "मैक्रो एक छोटा प्रोग्राम है जो हर बार आपके लिए वही चरण करता है।"
+
 #: crates/app/src/window.rs
 msgid "A Markdown file keeps headings, lists, links and simple formats only."
 msgstr "Markdown फ़ाइल में केवल शीर्षक, सूचियाँ, लिंक और सरल फ़ॉर्मैट रहते हैं।"
@@ -143,6 +147,10 @@ msgstr "एक पूर्ण संख्या"
 #: crates/app/src/deck/dialogs.rs
 msgid "A4 paper"
 msgstr "A4 काग़ज़"
+
+#: crates/app/src/macros.rs
+msgid "Abort"
+msgstr "निरस्त करें"
 
 #: crates/app/src/word/equation.rs
 msgid "About equal"
@@ -298,6 +306,10 @@ msgstr "सभी पत्र एक दस्तावेज़ में, य
 msgid "All lines"
 msgstr "सभी रेखाएँ"
 
+#: crates/app/src/macro_list.rs
+msgid "All macros in it go away. You cannot undo this."
+msgstr "इसके सभी मैक्रो हट जाएँगे। इसे पूर्ववत नहीं किया जा सकता।"
+
 #: crates/app/src/pdf/dialogs.rs
 msgid "All pages of the file"
 msgstr "फ़ाइल के सभी पृष्ठ"
@@ -314,6 +326,10 @@ msgstr "सभी स्लाइड"
 msgid "All values"
 msgstr "सभी मान"
 
+#: crates/app/src/macros.rs
+msgid "Allow until the file closes"
+msgstr "फ़ाइल बंद होने तक अनुमति दें"
+
 #: crates/app/src/pdf/dialogs.rs
 msgid "Also the form fields"
 msgstr "फ़ॉर्म फ़ील्ड भी"
@@ -321,6 +337,10 @@ msgstr "फ़ॉर्म फ़ील्ड भी"
 #: crates/app/src/i18n.rs
 msgid "Alt"
 msgstr "Alt"
+
+#: crates/app/src/macros.rs
+msgid "Always allow for this file"
+msgstr "इस फ़ाइल के लिए हमेशा अनुमति दें"
 
 #: crates/app/src/library.rs
 msgid "An empty page"
@@ -618,12 +638,18 @@ msgstr "बुलेट सूची"
 msgid "Calculate"
 msgstr "गणना करें"
 
+#: crates/app/src/macros.rs
+msgid "call functions of the system"
+msgstr "सिस्टम के फ़ंक्शन चलाना"
+
 #: crates/app/src/pdf/panel.rs
 msgid "Callout"
 msgstr "कॉलआउट"
 
 #: crates/app/src/deck/dialogs.rs
 #: crates/app/src/library.rs
+#: crates/app/src/macro_list.rs
+#: crates/app/src/macros.rs
 #: crates/app/src/pdf/dialogs.rs
 #: crates/app/src/pdf/redact.rs
 #: crates/app/src/scan.rs
@@ -686,6 +712,10 @@ msgstr "सभी जगह बदलें"
 #: crates/app/src/deck/tools.rs
 msgid "Change layout…"
 msgstr "लेआउट बदलें…"
+
+#: crates/app/src/macros.rs
+msgid "change macros"
+msgstr "मैक्रो बदलना"
 
 #: crates/app/src/word/mod.rs
 msgid "Change the equation…"
@@ -757,6 +787,7 @@ msgstr "दस्तावेज़ जाँचें"
 msgid "Check the signatures"
 msgstr "हस्ताक्षर जाँचें"
 
+#: crates/app/src/macro_dialog.rs
 #: crates/app/src/pdf/fields.rs
 msgid "Choices"
 msgstr "विकल्प"
@@ -827,17 +858,37 @@ msgstr "फ़ील्ड पर क्लिक करें और लिख�
 msgid "Click an equation two times to change it."
 msgstr "समीकरण बदलने के लिए उस पर दो बार क्लिक करें।"
 
-#: crates/app/src/deck/mod.rs
-msgid "Click here and type"
-msgstr "यहाँ क्लिक करें और लिखें"
-
 #: crates/app/src/pdf/dialogs.rs
 msgid "Click on the page where the signature goes."
 msgstr "पृष्ठ पर वहाँ क्लिक करें जहाँ हस्ताक्षर रखना है।"
 
+#: crates/app/src/deck/places.rs
+msgid "Click to add a chart"
+msgstr "चार्ट जोड़ने के लिए क्लिक करें"
+
+#: crates/app/src/deck/places.rs
+msgid "Click to add a picture"
+msgstr "चित्र जोड़ने के लिए क्लिक करें"
+
+#: crates/app/src/deck/places.rs
+msgid "Click to add a table"
+msgstr "तालिका जोड़ने के लिए क्लिक करें"
+
+#: crates/app/src/deck/places.rs
+msgid "Click to add text"
+msgstr "टेक्स्ट जोड़ने के लिए क्लिक करें"
+
+#: crates/app/src/deck/places.rs
+msgid "Click to add title"
+msgstr "शीर्षक जोड़ने के लिए क्लिक करें"
+
 #: crates/app/src/help.rs
 msgid "Click two times in the space at the top or the bottom of a page."
 msgstr "पृष्ठ के ऊपर या नीचे की जगह पर दो बार क्लिक करें।"
+
+#: crates/app/src/help.rs
+msgid "Click words or a dashed box, and type. Press Esc to select the whole box."
+msgstr "शब्दों या बिंदीदार बॉक्स पर क्लिक करें और लिखें। पूरा बॉक्स चुनने के लिए Esc दबाएँ।"
 
 #: crates/app/src/help.rs
 msgid "Click, or press the space bar, for the next step. Press Esc to end the show."
@@ -959,6 +1010,10 @@ msgstr "संपीड़ित करें"
 msgid "Conditional formatting"
 msgstr "सशर्त फ़ॉर्मैटिंग"
 
+#: crates/app/src/macros.rs
+msgid "connect to other computers"
+msgstr "दूसरे कंप्यूटरों से जुड़ना"
+
 #: crates/app/src/deck/mod.rs
 msgid "Connector"
 msgstr "कनेक्टर"
@@ -1042,6 +1097,14 @@ msgstr "CSV, केवल वर्तमान शीट"
 msgid "Ctrl"
 msgstr "Ctrl"
 
+#: crates/app/src/macro_list.rs
+msgid "Ctrl+Shift+{k}"
+msgstr "Ctrl+Shift+{k}"
+
+#: crates/app/src/macro_list.rs
+msgid "Ctrl+{}"
+msgstr "Ctrl+{}"
+
 #: crates/app/src/deck/dialogs.rs
 #: crates/app/src/deck/mod.rs
 #: crates/app/src/sheet/mod.rs
@@ -1107,6 +1170,7 @@ msgid "Degree"
 msgstr "डिग्री"
 
 #: crates/app/src/deck/mod.rs
+#: crates/app/src/macro_list.rs
 #: crates/app/src/pdf/panel.rs
 #: crates/app/src/pdf/tools.rs
 #: crates/app/src/sheet/dialogs.rs
@@ -1152,6 +1216,14 @@ msgstr "तालिका हटाएँ"
 #: crates/app/src/pdf/mod.rs
 msgid "Delete the mark"
 msgstr "निशान हटाएँ"
+
+#: crates/app/src/macro_list.rs
+msgid "Delete the module"
+msgstr "मॉड्यूल हटाएँ"
+
+#: crates/app/src/macro_list.rs
+msgid "Delete the module “{}”?"
+msgstr "मॉड्यूल “{}” हटाएँ?"
 
 #: crates/app/src/sheet/dialogs.rs
 msgid "Delete “{name}”?"
@@ -1463,6 +1535,10 @@ msgstr "फ़ाइल"
 msgid "Files"
 msgstr "फ़ाइलें"
 
+#: crates/app/src/settings.rs
+msgid "Files that may always run their macros: {}"
+msgstr "फ़ाइलें जो अपने मैक्रो हमेशा चला सकती हैं: {}"
+
 #: crates/app/src/word/merge.rs
 msgid "Files to make: {n}"
 msgstr "बनने वाली फ़ाइलें: {n}"
@@ -1668,6 +1744,10 @@ msgstr "भिन्न"
 #: crates/app/src/sheet/tools.rs
 msgid "Freeze"
 msgstr "फ़्रीज़ करें"
+
+#: crates/app/src/macros.rs
+msgid "From a macro in “{}”"
+msgstr "“{}” के एक मैक्रो से"
 
 #: crates/app/src/pdf/dialogs.rs
 msgid "From the bottom, %"
@@ -1909,6 +1989,10 @@ msgstr "पंक्तियाँ छिपाएँ"
 msgid "Hide sheet"
 msgstr "शीट छिपाएँ"
 
+#: crates/app/src/macros.rs
+msgid "hide what they do"
+msgstr "अपना काम छिपाना"
+
 #: crates/app/src/pdf/commands.rs
 #: crates/app/src/pdf/mod.rs
 #: crates/app/src/word/tools.rs
@@ -1942,6 +2026,10 @@ msgstr "यदि किनारे सही नहीं हैं, तो �
 #: crates/app/src/window.rs
 msgid "If you save over it, the changes of the other program are lost."
 msgstr "यदि आप इसके ऊपर सहेजते हैं, तो दूसरे प्रोग्राम के बदलाव खो जाएँगे।"
+
+#: crates/app/src/macros.rs
+msgid "Ignore"
+msgstr "अनदेखा करें"
 
 #: crates/app/src/spelling.rs
 #: crates/app/src/word/dialogs.rs
@@ -2092,6 +2180,10 @@ msgstr "सभी पंक्तियाँ एक पृष्ठ पर र�
 msgid "Keep the text"
 msgstr "पाठ रखें"
 
+#: crates/app/src/macros.rs
+msgid "Keep them off"
+msgstr "इन्हें बंद रखें"
+
 #: crates/app/src/word/dialogs.rs
 msgid "Keep with the next paragraph"
 msgstr "अगले अनुच्छेद के साथ रखें"
@@ -2162,6 +2254,10 @@ msgstr "बाएँ, बीच, दाएँ, न्यायोचित"
 msgid "Legal"
 msgstr "लीगल"
 
+#: crates/app/src/macro_dialog.rs
+msgid "Less"
+msgstr "कम"
+
 #: crates/app/src/sheet/dialogs.rs
 msgid "less than"
 msgstr "से कम"
@@ -2169,6 +2265,10 @@ msgstr "से कम"
 #: crates/app/src/library.rs
 msgid "Lesson"
 msgstr "पाठ"
+
+#: crates/app/src/macros.rs
+msgid "Let the macros in “{}” run?"
+msgstr "“{}” के मैक्रो चलने दें?"
 
 #: crates/app/src/deck/presenter.rs
 msgid "Let the time run"
@@ -2320,6 +2420,24 @@ msgstr "स्कैनर खोजे जा रहे हैं…"
 msgid "lower case"
 msgstr "छोटे अक्षर"
 
+#: crates/app/src/macro_list.rs
+#: crates/app/src/settings.rs
+msgid "Macros"
+msgstr "मैक्रो"
+
+#: crates/app/src/macros.rs
+msgid "Macros are small programs in a file. They can change this document. In Voffice they cannot use your files, the internet or other programs. Say yes only when you know who made the file."
+msgstr "मैक्रो फ़ाइल के अंदर के छोटे प्रोग्राम होते हैं। वे इस दस्तावेज़ को बदल सकते हैं। Voffice में वे आपकी फ़ाइलों, इंटरनेट या दूसरे प्रोग्रामों का उपयोग नहीं कर सकते। तभी हाँ कहें जब आप जानते हों कि फ़ाइल किसने बनाई है।"
+
+#: crates/app/src/macros.rs
+msgid "Macros do not run in this kind of document yet."
+msgstr "इस तरह के दस्तावेज़ में मैक्रो अभी नहीं चलते।"
+
+#: crates/app/src/macros.rs
+#: crates/app/src/window.rs
+msgid "Macros…"
+msgstr "मैक्रो…"
+
 #: crates/app/src/library.rs
 msgid "Made for paper people"
 msgstr "कागज़ के लोगों के लिए बनाया गया"
@@ -2468,6 +2586,10 @@ msgstr "मिलीमीटर"
 msgid "Minutes between automatic saves"
 msgstr "स्वचालित सहेजने के बीच मिनट"
 
+#: crates/app/src/macros.rs
+msgid "Module {module}, line {line}."
+msgstr "मॉड्यूल {module}, पंक्ति {line}।"
+
 #: crates/app/src/library.rs
 msgid "Money in and money out"
 msgstr "पैसा आया और गया"
@@ -2477,6 +2599,7 @@ msgid "Monthly budget"
 msgstr "मासिक बजट"
 
 #: crates/app/src/library.rs
+#: crates/app/src/macro_dialog.rs
 msgid "More"
 msgstr "और"
 
@@ -2581,6 +2704,10 @@ msgstr "हर फ़ाइल का नाम"
 msgid "Name of the cell"
 msgstr "सेल का नाम"
 
+#: crates/app/src/macro_list.rs
+msgid "Name of the module"
+msgstr "मॉड्यूल का नाम"
+
 #: crates/app/src/sheet/dialogs.rs
 msgid "Name or what it does"
 msgstr "नाम या वह क्या करता है"
@@ -2616,6 +2743,10 @@ msgstr "नई अंत टिप्पणी"
 #: crates/app/src/word/dialogs.rs
 msgid "New footnote"
 msgstr "नई पादटिप्पणी"
+
+#: crates/app/src/macro_list.rs
+msgid "New module"
+msgstr "नया मॉड्यूल"
 
 #: crates/app/src/pdf/dialogs.rs
 msgid "New note"
@@ -2684,6 +2815,10 @@ msgstr "अगला: अंत"
 #: crates/app/src/deck/dialogs.rs
 msgid "Night to teal"
 msgstr "रात से गहरा हरा-नीला"
+
+#: crates/app/src/macros.rs
+msgid "No"
+msgstr "नहीं"
 
 #: crates/app/src/sheet/tools.rs
 #: crates/app/src/word/tools.rs
@@ -2893,6 +3028,7 @@ msgstr "संख्याएँ यहाँ से"
 msgid "Object"
 msgstr "वस्तु"
 
+#: crates/app/src/macros.rs
 #: crates/app/src/ui.rs
 msgid "OK"
 msgstr "ठीक है"
@@ -3372,6 +3508,10 @@ msgstr "F5 दबाएँ। Shift+F5 उस स्लाइड से शु�
 msgid "Press F7 to see all wrong words at one time."
 msgstr "सभी ग़लत शब्द एक साथ देखने के लिए F7 दबाएँ।"
 
+#: crates/app/src/macros.rs
+msgid "press keys for you"
+msgstr "आपकी ओर से कुंजियाँ दबाना"
+
 #: crates/app/src/help.rs
 msgid "Press the buttons, or write as in LaTeX. You see the equation while you write."
 msgstr "बटन दबाएँ, या LaTeX की तरह लिखें। लिखते समय समीकरण दिखता है।"
@@ -3507,6 +3647,14 @@ msgstr "रेडियो बटन, बंद"
 msgid "radio button, on"
 msgstr "रेडियो बटन, चालू"
 
+#: crates/app/src/macros.rs
+msgid "read settings of the computer"
+msgstr "कंप्यूटर की सेटिंग पढ़ना"
+
+#: crates/app/src/macros.rs
+msgid "read, write or delete files"
+msgstr "फ़ाइलें पढ़ना, लिखना या हटाना"
+
 #: crates/app/src/scan.rs
 msgid "Reads the words and opens them as a document"
 msgstr "शब्द पढ़कर उन्हें दस्तावेज़ के रूप में खोलता है"
@@ -3619,9 +3767,14 @@ msgstr "पासवर्ड हटाएँ"
 msgid "Remove what is marked?"
 msgstr "जो चिह्नित है उसे हटाएँ?"
 
+#: crates/app/src/macro_list.rs
 #: crates/app/src/sheet/dialogs.rs
 msgid "Rename"
 msgstr "नाम बदलें"
+
+#: crates/app/src/macro_list.rs
+msgid "Rename the module"
+msgstr "मॉड्यूल का नाम बदलें"
 
 #: crates/app/src/sheet/dialogs.rs
 msgid "Rename the sheet"
@@ -3678,6 +3831,10 @@ msgstr "रिपोर्ट"
 #: crates/app/src/word/panel.rs
 msgid "Resolve"
 msgstr "हल हुआ"
+
+#: crates/app/src/macros.rs
+msgid "Retry"
+msgstr "फिर से करें"
 
 #: crates/app/src/deck/dialogs.rs
 msgid "Reveal"
@@ -3747,6 +3904,14 @@ msgstr "पंक्ति {a}, कॉलम {b}"
 #: crates/app/src/sheet/tools.rs
 msgid "Rows and columns before the cell"
 msgstr "सेल से पहले की पंक्तियाँ और कॉलम"
+
+#: crates/app/src/macro_list.rs
+msgid "Run"
+msgstr "चलाएँ"
+
+#: crates/app/src/macro_list.rs
+msgid "Run the selected macro"
+msgstr "चुना हुआ मैक्रो चलाएँ"
 
 #: crates/app/src/library.rs
 msgid "Résumé"
@@ -4081,6 +4246,10 @@ msgstr "संख्याएँ दिखाएँ"
 msgid "Show only some rows"
 msgstr "केवल कुछ पंक्तियाँ दिखाएँ"
 
+#: crates/app/src/macros.rs
+msgid "Show the line"
+msgstr "पंक्ति दिखाएँ"
+
 #: crates/app/src/word/tools.rs
 msgid "Show them"
 msgstr "उन्हें दिखाएँ"
@@ -4258,6 +4427,10 @@ msgstr "ठोस"
 msgid "Some files are no pictures"
 msgstr "कुछ फ़ाइलें तस्वीरें नहीं हैं"
 
+#: crates/app/src/macro_list.rs
+msgid "Some of the macros are damaged. Voffice could not read them."
+msgstr "कुछ मैक्रो खराब हैं। Voffice उन्हें पढ़ नहीं सका।"
+
 #: crates/app/src/window.rs
 msgid "Someone moved or deleted it. Save it again in the same place, or under another name."
 msgstr "किसी ने इसे हटाया या दूसरी जगह रखा। इसे फिर उसी जगह या दूसरे नाम से सहेजें।"
@@ -4424,6 +4597,10 @@ msgstr "इस स्लाइड से शुरू करें"
 msgid "Start on a new page"
 msgstr "नए पृष्ठ से शुरू करें"
 
+#: crates/app/src/macros.rs
+msgid "start other programs"
+msgstr "दूसरे प्रोग्राम शुरू करना"
+
 #: crates/app/src/settings.rs
 #: crates/app/src/window.rs
 msgid "Start the slide show"
@@ -4437,9 +4614,20 @@ msgstr "समय शून्य से फिर शुरू करें"
 msgid "Start Voffice again. It asks if you want the work back that you did not save."
 msgstr "Voffice को फिर शुरू करें। वह पूछता है कि क्या आप बिना सहेजा काम वापस चाहते हैं।"
 
+#: crates/app/src/macros.rs
+msgid "start when the file opens or closes"
+msgstr "फ़ाइल खुलने या बंद होने पर शुरू होना"
+
+#: crates/app/src/macro_dialog.rs
+#: crates/app/src/macros.rs
 #: crates/app/src/pdf/redact.rs
 msgid "Stop"
 msgstr "रोकें"
+
+#: crates/app/src/macro_dialog.rs
+#: crates/app/src/macros.rs
+msgid "Stop the macro"
+msgstr "मैक्रो रोकें"
 
 #: crates/app/src/deck/presenter.rs
 msgid "Stop the time"
@@ -4614,6 +4802,10 @@ msgstr "सेल में पाठ"
 msgid "Text in the middle"
 msgstr "पाठ बीच में"
 
+#: crates/app/src/macro_list.rs
+msgid "Text of the macro"
+msgstr "मैक्रो का पाठ"
+
 #: crates/app/src/pdf/dialogs.rs
 msgid "Text on the page"
 msgstr "पृष्ठ पर पाठ"
@@ -4637,6 +4829,10 @@ msgstr "इससे तस्वीर का कुछ नहीं बचत�
 #: crates/app/src/sheet/typing.rs
 msgid "The active cell. Type a cell or a name and press Enter to go to it."
 msgstr "सक्रिय सेल। वहाँ जाने के लिए सेल या नाम लिखें और Enter दबाएँ।"
+
+#: crates/app/src/macro_list.rs
+msgid "The author of this file locked the text of the macros with a password."
+msgstr "इस फ़ाइल के लेखक ने मैक्रो के पाठ को पासवर्ड से लॉक किया है।"
 
 #: crates/app/src/sheet/typing.rs
 msgid "The cell does not take this"
@@ -4699,6 +4895,10 @@ msgstr "फ़ाइल अपनी जगह नहीं पहुँची"
 msgid "The file has no list of its chapters."
 msgstr "फ़ाइल में अध्यायों की सूची नहीं है।"
 
+#: crates/app/src/macros.rs
+msgid "The file has no macro with the name “{}”."
+msgstr "फ़ाइल में “{}” नाम का कोई मैक्रो नहीं है।"
+
 #: crates/app/src/word/merge.rs
 msgid "The file has no records. The first row needs the names of the fields, and each row after it is one record."
 msgstr "फ़ाइल में कोई रिकॉर्ड नहीं है। पहली पंक्ति में फ़ील्ड के नाम चाहिए, और उसके बाद हर पंक्ति एक रिकॉर्ड है।"
@@ -4758,6 +4958,42 @@ msgstr "सूची को कम से कम एक मान चाहि�
 #: crates/app/src/sheet/dialogs.rs
 msgid "The list of this cell is empty."
 msgstr "इस सेल की सूची खाली है।"
+
+#: crates/app/src/macros.rs
+msgid "The macro is done"
+msgstr "मैक्रो पूरा हुआ"
+
+#: crates/app/src/macros.rs
+msgid "The macro stopped"
+msgstr "मैक्रो रुक गया"
+
+#: crates/app/src/macros.rs
+msgid "The macro stopped because of a fault in Voffice. The document is as it was."
+msgstr "Voffice की एक गड़बड़ी के कारण मैक्रो रुक गया। दस्तावेज़ पहले जैसा है।"
+
+#: crates/app/src/macros.rs
+msgid "The macro stopped with an error"
+msgstr "मैक्रो एक त्रुटि के साथ रुक गया"
+
+#: crates/app/src/macros.rs
+msgid "The macro stopped."
+msgstr "मैक्रो रुक गया।"
+
+#: crates/app/src/macros.rs
+msgid "The macro “{}” is done."
+msgstr "मैक्रो “{}” पूरा हुआ।"
+
+#: crates/app/src/macros.rs
+msgid "The macro “{}” is working…"
+msgstr "मैक्रो “{}” चल रहा है…"
+
+#: crates/app/src/window.rs
+msgid "The macros need a file of the kind .{a}. A save makes a new file."
+msgstr "मैक्रो के लिए .{a} प्रकार की फ़ाइल चाहिए। सहेजने पर एक नई फ़ाइल बनेगी।"
+
+#: crates/app/src/macro_list.rs
+msgid "The macros of this file cannot hold the letter “{}”."
+msgstr "इस फ़ाइल के मैक्रो में “{}” अक्षर नहीं रखा जा सकता।"
 
 #: crates/app/src/word/dialogs.rs
 msgid "The margins leave no room for text. Use smaller margins."
@@ -4879,6 +5115,10 @@ msgstr "अभी की स्लाइड"
 msgid "The spell check is off."
 msgstr "वर्तनी जाँच बंद है।"
 
+#: crates/app/src/macros.rs
+msgid "The text of these macros also wants to:"
+msgstr "इन मैक्रो का पाठ यह भी करना चाहता है:"
+
 #: crates/app/src/word/dialogs.rs
 msgid "The thesaurus does not know this word."
 msgstr "पर्यायकोश इस शब्द को नहीं जानता।"
@@ -4955,6 +5195,10 @@ msgstr "चारों ओर मोटा"
 msgid "Thin"
 msgstr "पतला"
 
+#: crates/app/src/macros.rs
+msgid "This button starts a macro that is not in the file."
+msgstr "यह बटन एक ऐसा मैक्रो शुरू करता है जो फ़ाइल में नहीं है।"
+
 #: crates/app/src/sheet/commands.rs
 msgid "This chart stays as it is in the file. You can move it, change its size or delete it."
 msgstr "यह चार्ट फ़ाइल में जैसा है वैसा रहता है। आप इसे हिला, इसका आकार बदल या इसे हटा सकते हैं।"
@@ -4976,6 +5220,10 @@ msgstr "यदि आप नहीं सहेजते, तो यह दस�
 msgid "This field cannot be changed."
 msgstr "यह फ़ील्ड बदला नहीं जा सकता।"
 
+#: crates/app/src/macro_list.rs
+msgid "This file also has scripts in other languages. Voffice does not run them."
+msgstr "इस फ़ाइल में दूसरी भाषाओं की स्क्रिप्ट भी हैं। Voffice उन्हें नहीं चलाता।"
+
 #: crates/app/src/main.rs
 msgid "this file cannot become a PDF here"
 msgstr "यह फ़ाइल यहाँ PDF नहीं बन सकती"
@@ -4988,9 +5236,21 @@ msgstr "यह फ़ाइल PDF/A नहीं बन सकती"
 msgid "This file has a form of an old kind (XFA) that Voffice cannot fill in."
 msgstr "इस फ़ाइल में पुराने प्रकार (XFA) का फ़ॉर्म है जिसे Voffice नहीं भर सकता।"
 
+#: crates/app/src/macros.rs
+msgid "This file has macros. They are off."
+msgstr "इस फ़ाइल में मैक्रो हैं। वे बंद हैं।"
+
 #: crates/app/src/pdf/dialogs.rs
 msgid "This file has no digital signature. A drawn signature is only a picture, so Voffice cannot check it."
 msgstr "इस फ़ाइल में डिजिटल हस्ताक्षर नहीं है। बनाया हुआ हस्ताक्षर केवल तस्वीर है, इसलिए Voffice उसे जाँच नहीं सकता।"
+
+#: crates/app/src/macro_list.rs
+msgid "This file has no macros"
+msgstr "इस फ़ाइल में कोई मैक्रो नहीं है"
+
+#: crates/app/src/macro_list.rs
+msgid "This file has no macros."
+msgstr "इस फ़ाइल में कोई मैक्रो नहीं है।"
 
 #: crates/app/src/pdf/dialogs.rs
 msgid "This file has only one page."
@@ -5214,6 +5474,10 @@ msgstr "ट्रांज़िशन"
 msgid "Transition…"
 msgstr "ट्रांज़िशन…"
 
+#: crates/app/src/macros.rs
+msgid "Try again"
+msgstr "फिर से कोशिश करें"
+
 #: crates/app/src/library.rs
 msgid "Try fewer letters, or open the file with Ctrl+O."
 msgstr "कम अक्षर आज़माएँ, या Ctrl+O से फ़ाइल खोलें।"
@@ -5221,6 +5485,10 @@ msgstr "कम अक्षर आज़माएँ, या Ctrl+O से फ�
 #: crates/app/src/deck/tools.rs
 msgid "Turn"
 msgstr "घुमाएँ"
+
+#: crates/app/src/settings.rs
+msgid "Turn all off"
+msgstr "सभी बंद करें"
 
 #: crates/app/src/word/dialogs.rs
 msgid "Turn on"
@@ -5285,6 +5553,10 @@ msgstr "चुने हुए पाठ को रेखांकित कर�
 msgid "Undo"
 msgstr "पूर्ववत करें"
 
+#: crates/app/src/macros.rs
+msgid "Undo takes back what the macro did until then."
+msgstr "पूर्ववत करने से मैक्रो का तब तक का काम वापस हो जाता है।"
+
 #: crates/app/src/deck/tools.rs
 #: crates/app/src/settings.rs
 msgid "Ungroup"
@@ -5338,6 +5610,10 @@ msgstr "तस्वीर का उपयोग करें…"
 #: crates/app/src/word/dialogs.rs
 msgid "Use for the whole document"
 msgstr "पूरे दस्तावेज़ के लिए उपयोग करें"
+
+#: crates/app/src/macro_list.rs
+msgid "Use letters, digits and “_”. The first one is a letter."
+msgstr "अक्षर, अंक और “_” का उपयोग करें। पहला वर्ण अक्षर होना चाहिए।"
 
 #: crates/app/src/sheet/mod.rs
 msgid "Use the selected cells"
@@ -5425,6 +5701,10 @@ msgstr "Voffice यह फ़ाइल नहीं पढ़ सका।"
 msgid "Voffice does not know"
 msgstr "Voffice नहीं जानता"
 
+#: crates/app/src/macros.rs
+msgid "Voffice does not let them do that."
+msgstr "Voffice उन्हें ऐसा नहीं करने देता।"
+
 #: crates/app/src/window.rs
 msgid "Voffice does not open this link"
 msgstr "Voffice यह लिंक नहीं खोलता"
@@ -5505,6 +5785,10 @@ msgstr "कब, कहाँ और क्या"
 #: crates/app/src/deck/dialogs.rs
 msgid "Where does the colour go?"
 msgstr "रंग कहाँ जाए?"
+
+#: crates/app/src/help.rs
+msgid "While you type, drag the frame to move the box, or drag a small square on the frame to change its size."
+msgstr "लिखते समय बॉक्स को हिलाने के लिए उसका फ़्रेम खींचें, या आकार बदलने के लिए फ़्रेम का छोटा चौकोर खींचें।"
 
 #: crates/app/src/ui.rs
 msgid "White"
@@ -5635,6 +5919,10 @@ msgstr "काम चल रहा है…"
 msgid "Wrap text"
 msgstr "टेक्स्ट रैप करें"
 
+#: crates/app/src/macro_list.rs
+msgid "Write a macro"
+msgstr "मैक्रो लिखें"
+
 #: crates/app/src/help.rs
 msgid "Write an equation"
 msgstr "समीकरण लिखें"
@@ -5642,6 +5930,10 @@ msgstr "समीकरण लिखें"
 #: crates/app/src/word/equation.rs
 msgid "Write as in LaTeX: x^2, a_1, \\frac{a}{b}, \\sqrt{x}, \\alpha. Select a part and press a button to put it inside."
 msgstr "LaTeX की तरह लिखें: x^2, a_1, \\frac{a}{b}, \\sqrt{x}, \\alpha. कोई हिस्सा चुनें और उसे अंदर रखने के लिए बटन दबाएँ।"
+
+#: crates/app/src/help.rs
+msgid "Write on a slide"
+msgstr "स्लाइड पर लिखें"
 
 #: crates/app/src/help.rs
 msgid "Write one letter to many people"
@@ -5672,6 +5964,10 @@ msgstr "पृष्ठ संख्या के लिए {page}, कुल �
 #: crates/app/src/ui.rs
 msgid "Yellow"
 msgstr "पीला"
+
+#: crates/app/src/macros.rs
+msgid "Yes"
+msgstr "हाँ"
 
 #: crates/app/src/library.rs
 msgid "YESTERDAY"

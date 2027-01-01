@@ -90,17 +90,26 @@ abstract partial class DialogBase : Node
         void Fit()
         {
             var room = Cover.ActualWidth - 32;
+            if (Flag("natural"))
+            {
+                if (room > 0) (Card.MaxWidth, Card.MaxHeight) = (room, Math.Max(80, Cover.ActualHeight - 80));
+                return;
+            }
             if (room > 0) Card.Width = Math.Min(Width, room);
             if (Num("height") > 0 && Cover.ActualHeight > 0) Card.Height = Math.Min(Num("height"), Cover.ActualHeight - 80);
         }
-        Cover.SizeChanged += (_, _) => Fit();
+        Cover.SizeChanged += (_, e) =>
+        {
+            Fit();
+            Send("size", new JsonObject { ["w"] = Card.Width is > 0 and var w ? w : e.NewSize.Width - 32, ["h"] = e.NewSize.Height - 80 });
+        };
         Fit();
     }
 
     protected override void Set(string name)
     {
         if (name is "title" or "heading") Cover.Title = Text(name) ?? "";
-        else if (name is not ("width" or "height" or "can-close" or "first-focus" or "default-widget" or "default" or "close")) Common(name);
+        else if (name is not ("width" or "height" or "can-close" or "natural" or "first-focus" or "default-widget" or "default" or "close")) Common(name);
     }
 
     /// <summary>It is on the screen now: the first field or the button that Enter presses gets the focus.</summary>

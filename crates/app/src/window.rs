@@ -21,6 +21,8 @@ pub struct DocWin {
     pub ed: Ed,
     pub family: Family,
     pub origin: RefCell<Origin>,
+    /// The macros of the file.
+    pub macros: RefCell<Option<Arc<documents_core::macros::Project>>>,
     /// The name of a file that was never saved.
     untitled: RefCell<String>,
     saved: Cell<u64>,
@@ -29,7 +31,7 @@ pub struct DocWin {
     title: adw::WindowTitle,
     banners: gtk::Box,
     split: adw::OverlaySplitView,
-    host: Rc<Host>,
+    pub host: Rc<Host>,
     find: FindBar,
     place: gtk::MenuButton,
     message: gtk::Label,
@@ -247,6 +249,7 @@ impl DocWin {
             ("Export as PDF…", "win.export-pdf"),
             ("Print…", "win.print"),
             ("Password…", "win.password"),
+            ("Macros…", "win.macros"),
             ("", ""),
             ("Find", "win.find"),
             ("Replace", "win.replace"),
@@ -403,6 +406,7 @@ impl DocWin {
             ed,
             family,
             origin: RefCell::new(origin),
+            macros: Default::default(),
             untitled: RefCell::new(name.to_string()),
             saved: Cell::new(saved),
             accepted: Default::default(),
@@ -446,12 +450,15 @@ impl DocWin {
                 }
             },
         );
+        let me = Rc::downgrade(&w);
+        host.on_press(move |p| me.upgrade().is_some_and(|w| crate::macros::pressed(&w, p)));
         w.add_actions();
         w.connect(tools.as_ref());
         w.show_notes();
         w.refresh();
         w.show_folio();
         w.ed.focus();
+        crate::macros::look(&w);
         w
     }
 
@@ -476,7 +483,7 @@ impl DocWin {
     }
 
     /// The title, and what can be undone.
-    fn refresh(&self) {
+    pub fn refresh(&self) {
         let o = self.origin.borrow();
         let name = self.name();
         let dirty = self.dirty();
@@ -493,6 +500,7 @@ impl DocWin {
         ui::enable(&self.actions, "undo", u);
         ui::enable(&self.actions, "redo", r);
         ui::enable(&self.actions, "folder", o.path.is_some());
+        ui::enable(&self.actions, "macros", self.macros.borrow().is_some() || crate::macro_list::can_write(self));
     }
 
     fn changed(&self) {
@@ -537,7 +545,8 @@ impl DocWin {
             return;
         }
         let started = std::time::Instant::now();
-        let ext = voffice_files::writable(self.family).first().map_or("", |e| e.0);
+        // New macros need a kind of file that can hold them.
+        let ext = if self.origin.borrow().macros.is_some() { voffice_files::default_ext(self.family, &self.origin.borrow().format) } else { voffice_files::writable(self.family).first().map_or("", |e| e.0) };
         // A password also protects the copy.
         let mut origin = self.origin.borrow().clone();
         origin.original = Default::default();
@@ -563,7 +572,7 @@ impl DocWin {
         self.shown.replace(f);
     }
 
-    fn say(&self, text: &str) {
+    pub fn say(&self, text: &str) {
         let text = t(text);
         self.message.set_label(&text);
         self.message.set_tooltip_text(Some(&text));
@@ -590,14 +599,17 @@ impl DocWin {
         });
     }
 
-    fn show_notes(&self) {
+    pub fn show_notes(&self) {
         while let Some(c) = self.banners.first_child() {
             self.banners.remove(&c);
         }
         let mut notes = self.ed.notes();
+        notes.extend(crate::macros::note(self));
         let o = self.origin.borrow();
         if o.damaged {
             notes.insert(0, (t("This file is damaged. Here is what Voffice could read. Save it under a new name to keep it.").into_owned(), Some((t("Save as…").into_owned(), "win.save-as".into()))));
+        } else if o.as_copy && o.path.is_some() && o.macros.is_some() {
+            notes.insert(0, (tf!("The macros need a file of the kind .{a}. A save makes a new file.", a = o.format), None));
         } else if o.as_copy && o.path.is_some() {
             notes.insert(0, (tf!("This is a copy: Voffice cannot write .{a} files. A save makes a new file.", a = documents_core::office_logic::format_ext(&self.name())), None));
         }
@@ -643,6 +655,7 @@ impl DocWin {
             }
             Err(e) => w.say(&e),
         });
+        self.on("macros", |w| crate::macro_list::show(w, None));
         self.on("undo", |w| {
             w.ed.undo();
             w.refresh();
@@ -738,6 +751,10 @@ impl DocWin {
         let me = self.me.clone();
         self.win.connect_close_request(move |_| {
             let Some(w) = me.upgrade() else { return glib::Propagation::Proceed };
+            // A macro that works has the document: it stops first.
+            if crate::macros::stop(&w) {
+                return glib::Propagation::Stop;
+            }
             w.ed.commit();
             if !w.dirty() {
                 w.recovery.clear();
@@ -747,16 +764,19 @@ impl DocWin {
             glib::spawn_future_local(async move {
                 if w.may_close().await {
                     w.recovery.clear();
-                    library::closed(&w.win);
+                        library::closed(&w.win);
                     w.win.destroy();
                 }
             });
             glib::Propagation::Stop
         });
-        // The window holds its document until it closes.
+        // The window holds its document until it closes. `destroy` comes only when nobody holds the window any more, and the
+        // document does.
         let keep = RefCell::new(Some(self.clone()));
-        self.win.connect_destroy(move |_| {
-            keep.take();
+        self.win.connect_unrealize(move |_| {
+            if let Some(w) = keep.take() {
+                crate::macros::closed(&w);
+            }
         });
         let me = self.me.clone();
         adw::StyleManager::default().connect_dark_notify(move |_| {
@@ -883,7 +903,7 @@ impl DocWin {
         if formats.is_empty() {
             return false;
         }
-        let first = if self.origin.borrow().path.is_none() {
+        let first = if self.origin.borrow().path.is_none() && self.origin.borrow().macros.is_none() {
             crate::settings::default_format(self.family).unwrap_or_else(|| voffice_files::default_ext(self.family, &self.origin.borrow().format))
         } else {
             voffice_files::default_ext(self.family, &self.origin.borrow().format)
@@ -1021,6 +1041,7 @@ impl DocWin {
                     o.stamp = Some(stamp);
                     o.as_copy = false;
                     o.damaged = false;
+                    o.macros = None;
                     if voffice_files::drops_password(&origin, &name) {
                         o.password = None;
                     }

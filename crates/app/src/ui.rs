@@ -303,6 +303,20 @@ pub async fn tell(parent: &impl IsA<gtk::Widget>, title: &str, body: &str) {
     choose(parent, title, body, &[("cancel", "OK", adw::ResponseAppearance::Default)]).await;
 }
 
+/// Closes a dialog that the program itself opened. A dialog that is still on its way in does not close, so this tries again.
+pub fn shut(d: &impl IsA<adw::Dialog>) {
+    let d = d.clone().upcast::<adw::Dialog>();
+    d.force_close();
+    let left = std::cell::Cell::new(100);
+    glib::timeout_add_local(std::time::Duration::from_millis(30), move || {
+        if d.parent().is_none() || left.replace(left.get() - 1) == 0 {
+            return glib::ControlFlow::Break;
+        }
+        d.force_close();
+        glib::ControlFlow::Continue
+    });
+}
+
 /// Adds an action that runs `f`.
 pub fn action(g: &impl IsA<gio::ActionMap>, name: &str, f: impl Fn() + 'static) -> gio::SimpleAction {
     let a = gio::SimpleAction::new(name, None);
@@ -379,9 +393,14 @@ pub fn keys(w: &impl IsA<gtk::Widget>, list: &[(&str, &str)]) {
 /// A menu at a point of a widget.
 pub fn context_menu(w: &impl IsA<gtk::Widget>, x: f64, y: f64, m: &gio::Menu) {
     let p = gtk::PopoverMenu::from_model(Some(m));
-    p.set_parent(w);
     p.set_has_arrow(false);
     p.set_halign(gtk::Align::Start);
+    pop_at(w, x, y, &p);
+}
+
+/// Shows a popover at a point of a widget, and takes it away when it closes.
+pub fn pop_at(w: &impl IsA<gtk::Widget>, x: f64, y: f64, p: &(impl IsA<gtk::Popover> + IsA<gtk::Widget>)) {
+    p.upcast_ref::<gtk::Widget>().set_parent(w);
     p.set_pointing_to(Some(&gdk::Rectangle::new(x as i32, y as i32, 1, 1)));
     p.connect_closed(|p| {
         let p = p.clone();
@@ -562,8 +581,16 @@ impl SizeBox {
     }
 }
 
-/// A button that asks for the size of a new table with a grid of boxes.
+/// A button that asks for the size of a new table.
 pub fn table_button(pick: impl Fn(usize, usize) + 'static) -> gtk::MenuButton {
+    let b = gtk::MenuButton::builder().icon_name("voffice-table-symbolic").tooltip_text(&*t("Insert table")).popover(&table_pop(pick)).focus_on_click(false).build();
+    b.add_css_class("flat");
+    name(&b, "Insert table");
+    b
+}
+
+/// Asks for the size of a new table with a grid of boxes.
+pub fn table_pop(pick: impl Fn(usize, usize) + 'static) -> gtk::Popover {
     const R: usize = 8;
     const C: usize = 8;
     let pop = gtk::Popover::new();
@@ -601,9 +628,11 @@ pub fn table_button(pick: impl Fn(usize, usize) + 'static) -> gtk::MenuButton {
         })
     };
     let done = {
-        let (now, pop) = (now.clone(), pop.clone());
+        let (now, pop) = (now.clone(), pop.downgrade());
         Rc::new(move || {
-            pop.popdown();
+            if let Some(p) = pop.upgrade() {
+                p.popdown();
+            }
             let (r, c) = now.get();
             pick(r, c);
         })
@@ -637,10 +666,7 @@ pub fn table_button(pick: impl Fn(usize, usize) + 'static) -> gtk::MenuButton {
     pop.connect_show(move |_| {
         a.grab_focus();
     });
-    let b = gtk::MenuButton::builder().icon_name("voffice-table-symbolic").tooltip_text(&*t("Insert table")).popover(&pop).focus_on_click(false).build();
-    b.add_css_class("flat");
-    name(&b, "Insert table");
-    b
+    pop
 }
 
 /// The commands of a view: each one gets the view, as long as the view lives.

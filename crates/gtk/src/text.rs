@@ -14,9 +14,22 @@ crate::class! {
 }
 
 /// A place in a text, in characters.
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
-pub struct TextIter(i32);
+#[derive(Clone, Copy, Eq, Debug)]
+pub struct TextIter(i32, Option<i32>);
+impl PartialEq for TextIter {
+    fn eq(&self, o: &TextIter) -> bool {
+        self.0 == o.0
+    }
+}
 impl TextIter {
+    fn at(n: i32) -> TextIter {
+        TextIter(n, None)
+    }
+    /// Only for a place that came from `iter_at_line`.
+    pub fn forward_to_line_end(&mut self) -> bool {
+        self.0 = self.1.unwrap_or(self.0);
+        self.1.is_some()
+    }
     pub fn offset(&self) -> i32 {
         self.0
     }
@@ -48,19 +61,19 @@ impl TextBuffer {
         self.whole().chars().count() as i32
     }
     pub fn start_iter(&self) -> TextIter {
-        TextIter(0)
+        TextIter::at(0)
     }
     pub fn end_iter(&self) -> TextIter {
-        TextIter(self.char_count())
+        TextIter::at(self.char_count())
     }
     pub fn bounds(&self) -> (TextIter, TextIter) {
         (self.start_iter(), self.end_iter())
     }
     pub fn iter_at_offset(&self, n: i32) -> TextIter {
-        TextIter(if n < 0 { self.char_count() } else { n.min(self.char_count()) })
+        TextIter::at(if n < 0 { self.char_count() } else { n.min(self.char_count()) })
     }
     pub fn iter_at_mark(&self, _: &TextMark) -> TextIter {
-        TextIter(self.cursor_position())
+        TextIter::at(self.cursor_position())
     }
     pub fn get_insert(&self) -> TextMark {
         TextMark
@@ -94,7 +107,7 @@ impl TextBuffer {
         let n = t.chars().count() as i32;
         self.splice(at.0, at.0, t);
         at.0 += n;
-        self.place_cursor(&TextIter(if c >= at.0 - n { c + n } else { c }));
+        self.place_cursor(&TextIter::at(if c >= at.0 - n { c + n } else { c }));
     }
     pub fn insert_at_cursor(&self, t: &str) {
         let (a, b) = self.selection();
@@ -114,7 +127,7 @@ impl TextBuffer {
     }
     pub fn selection_bounds(&self) -> Option<(TextIter, TextIter)> {
         let (a, b) = self.selection();
-        (a != b).then_some((TextIter(a), TextIter(b)))
+        (a != b).then_some((TextIter::at(a), TextIter::at(b)))
     }
     pub fn has_selection(&self) -> bool {
         self.selection_bounds().is_some()
@@ -178,6 +191,24 @@ impl TextBuffer {
             b.set("tagged", Value::List(l.into()));
         });
     }
+    /// The place where a line starts; none after the last line.
+    pub fn iter_at_line(&self, line: i32) -> Option<TextIter> {
+        let t = self.whole();
+        let mut at = 0;
+        for (i, l) in t.split('\n').enumerate() {
+            if i as i32 == line {
+                return Some(TextIter(at, Some(at + l.chars().count() as i32)));
+            }
+            at += l.chars().count() as i32 + 1;
+        }
+        None
+    }
+    /// What comes until the end is nothing that a person can undo.
+    pub fn begin_irreversible_action(&self) {
+        self.set("no-undo", (self.number("no-undo") + 1.0).to_value());
+    }
+    pub fn end_irreversible_action(&self) {}
+    pub fn set_enable_undo(&self, _: bool) {}
     pub fn begin_user_action(&self) {}
     pub fn end_user_action(&self) {}
     pub fn connect_changed(&self, f: impl Fn(&TextBuffer) + 'static) {
@@ -210,7 +241,7 @@ impl TextView {
     pub fn set_buffer(&self, b: Option<&TextBuffer>) {
         let Some(b) = b else { return };
         self.attach("buffer", b.clone());
-        for (name, own) in [("text", "text"), ("looks", "looks"), ("tagged", "tagged")] {
+        for (name, own) in [("text", "text"), ("no-undo", "no-undo"), ("looks", "looks"), ("tagged", "tagged")] {
             self.set(own, b.get(name));
             let me = self.downgrade();
             b.on_notify(name, move |b| {
@@ -219,6 +250,10 @@ impl TextView {
                 }
             });
         }
+    }
+    /// A selection scrolls to itself already, so only the front has work here.
+    pub fn scroll_to_iter(&self, i: &mut TextIter, _: f64, _: bool, _: f64, _: f64) {
+        wire::call("scroll-to", json!({ "id": self.id(), "at": i.0 }));
     }
     pub fn set_editable(&self, v: bool) {
         self.set("editable", v.to_value());
@@ -249,7 +284,7 @@ mod tests {
         let (mut a, mut z) = (b.iter_at_offset(3), b.iter_at_offset(5));
         b.delete(&mut a, &mut z);
         assert_eq!((&*b.whole(), a, z), ("axyc", z, z));
-        b.select_range(&TextIter(0), &TextIter(2));
+        b.select_range(&TextIter::at(0), &TextIter::at(2));
         b.insert_at_cursor("é");
         assert_eq!((&*b.whole(), b.cursor_position()), ("éyc", 1));
     }

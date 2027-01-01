@@ -26,9 +26,16 @@ static class Kinds
             "Label" => new LabelNode { Id = id, Class = kind },
             "Image" or "Picture" => new ImageNode { Id = id, Class = kind },
             "DrawingArea" => new DrawingNode { Id = id, Class = kind },
+            // The letters of a field that hides them.
+            "Entry" when props.TryGetProperty("shows-text", out var shows) && shows.ValueKind == JsonValueKind.False => new PasswordNode { Id = id, Class = kind },
             "Entry" or "SearchEntry" => new EntryNode { Id = id, Class = kind },
             "PasswordEntry" => new PasswordNode { Id = id, Class = kind },
             "TextView" => new TextNode { Id = id, Class = kind },
+            "Fixed" => new FixedNode { Id = id, Class = kind },
+            "PickList" => new PickNode { Id = id, Class = kind },
+            "Scale" => new SliderNode { Id = id, Class = kind },
+            "ProgressBar" => new ProgressNode { Id = id, Class = kind },
+            "Frame" => new FrameNode { Id = id, Class = kind },
             "DropDown" => new ChoiceNode { Id = id, Class = kind },
             "FontBox" => new FontNode { Id = id, Class = kind },
             "ScrolledWindow" => new ScrollNode { Id = id, Class = kind },
@@ -197,10 +204,170 @@ class ButtonNode : Node
             }
             return;
         }
-        Host.Content = Text("icon") is { } i && Icons.Make(i) is { } sign ? sign : Text("label") is { } t ? new TextBlock { Text = t, TextTrimming = TextTrimming.CharacterEllipsis } : null;
+        Host.Content = Text("icon") is { } i && Icons.Make(i) is { } sign ? sign : Label() is { } t ? new TextBlock { Text = t, TextTrimming = TextTrimming.CharacterEllipsis } : null;
     }
 
     protected override void Place() => Fill();
+}
+
+/// <summary>Each part at a place of its own, as in the dialogs of macros.</summary>
+sealed class FixedNode : Node
+{
+    readonly Microsoft.UI.Xaml.Controls.Canvas panel = new();
+
+    protected override FrameworkElement Make() => new Border { Child = panel };
+
+    protected override void Place()
+    {
+        Fill(panel, KidsAt("item").Select(k => (UIElement)k.El));
+        foreach (var k in KidsAt("item")) At(k);
+    }
+
+    public override void PartChanged(Node part) => At(part);
+
+    static void At(Node k)
+    {
+        var e = k.El;
+        if (k.Raw("at") is { ValueKind: JsonValueKind.Array } p && p.GetArrayLength() == 2)
+        {
+            Microsoft.UI.Xaml.Controls.Canvas.SetLeft(e, p[0].GetDouble());
+            Microsoft.UI.Xaml.Controls.Canvas.SetTop(e, p[1].GetDouble());
+        }
+        // The macro gave the size, and the controls of WinUI want more room than that.
+        if (k.Num("width-request") > 0) (e.MinWidth, e.Width) = (0, k.Num("width-request"));
+        if (k.Num("height-request") > 0) (e.MinHeight, e.Height) = (0, k.Num("height-request"));
+        if (e is Control { Padding: { Left: > 6 } } c) c.Padding = new Thickness(6, 2, 6, 2);
+    }
+}
+
+/// <summary>A list of texts where the person selects one or several.</summary>
+sealed class PickNode : Node
+{
+    ListView list = null!;
+
+    protected override FrameworkElement Make()
+    {
+        list = new ListView { SelectionMode = Flag("many") ? ListViewSelectionMode.Extended : ListViewSelectionMode.Single, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(4), BorderBrush = Look.Brush("rule") };
+        list.SelectionChanged += (_, _) =>
+        {
+            var l = Picked();
+            if (!l.SequenceEqual(Wanted())) Send("picked", new JsonObject { ["rows"] = new JsonArray(l.Select(n => (JsonNode)n).ToArray()) });
+        };
+        list.DoubleTapped += (_, _) => Send("activate");
+        list.KeyDown += (_, e) =>
+        {
+            if (e.Key != global::Windows.System.VirtualKey.Enter) return;
+            e.Handled = true;
+            Send("activate");
+        };
+        return list;
+    }
+
+    List<int> Picked() => list.SelectedRanges.SelectMany(r => Enumerable.Range(r.FirstIndex, (int)r.Length)).Order().ToList();
+    List<int> Wanted() => Raw("picked") is { ValueKind: JsonValueKind.Array } l ? l.EnumerateArray().Select(n => (int)n.GetDouble()).Order().ToList() : [];
+
+    protected override void Set(string name)
+    {
+        switch (name)
+        {
+            case "items":
+                list.ItemsSource = Raw("items") is { ValueKind: JsonValueKind.Array } l ? l.EnumerateArray().Select(x => x.GetString() ?? "").ToList() : new List<string>();
+                goto case "picked";
+            case "picked":
+                if (Picked().SequenceEqual(Wanted())) break;
+                list.DeselectRange(new Microsoft.UI.Xaml.Data.ItemIndexRange(0, (uint)Math.Max(1, list.Items.Count)));
+                foreach (var i in Wanted().Where(i => i < list.Items.Count))
+                    if (Flag("many")) list.SelectRange(new Microsoft.UI.Xaml.Data.ItemIndexRange(i, 1));
+                    else list.SelectedIndex = i;
+                break;
+            case "many":
+                break;
+            default:
+                Common(name);
+                break;
+        }
+    }
+}
+
+sealed class SliderNode : Node
+{
+    Slider bar = null!;
+
+    protected override FrameworkElement Make()
+    {
+        bar = new Slider { Orientation = Text("orientation") == "v" ? Orientation.Vertical : Orientation.Horizontal };
+        // The top is the start, as for the scroll bars that macros have.
+        bar.IsDirectionReversed = bar.Orientation == Orientation.Vertical;
+        bar.ValueChanged += (_, e) =>
+        {
+            if (Math.Abs(e.NewValue - Num("value")) > 1e-9) Send("value", new JsonObject { ["to"] = e.NewValue });
+        };
+        return bar;
+    }
+
+    protected override void Set(string name)
+    {
+        if (name is "least" or "most" or "value" or "step" or "page")
+        {
+            // All at once, because a new end can move the value.
+            Link.Quiet++;
+            (bar.Minimum, bar.Maximum) = (Num("least"), Math.Max(Num("least"), Num("most")));
+            (bar.StepFrequency, bar.SmallChange, bar.LargeChange) = (Math.Max(Num("step"), 0.001), Math.Max(Num("step"), 0.001), Math.Max(Num("page"), 0.001));
+            bar.Value = Num("value");
+            Link.Quiet--;
+        }
+        else if (name != "orientation") Common(name);
+    }
+}
+
+sealed class ProgressNode : Node
+{
+    protected override FrameworkElement Make() => new ProgressBar { Minimum = 0, Maximum = 1 };
+
+    protected override void Set(string name)
+    {
+        if (name == "value") ((ProgressBar)El0).Value = Num("value");
+        else Common(name);
+    }
+}
+
+/// <summary>A line around a part, with a title on it.</summary>
+sealed class FrameNode : Node
+{
+    readonly Border line = new() { BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(4) };
+    readonly TextBlock title = new() { FontSize = 12, Visibility = Visibility.Collapsed, Padding = new Thickness(4, 0, 4, 0) };
+    readonly Border back = new() { HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(8, 0, 0, 0) };
+
+    protected override FrameworkElement Make()
+    {
+        var g = new Grid();
+        back.Child = title;
+        g.Children.Add(line);
+        g.Children.Add(back);
+        return g;
+    }
+
+    protected override void Set(string name)
+    {
+        if (name != "label")
+        {
+            Common(name);
+            return;
+        }
+        title.Text = Text("label") ?? "";
+        title.Visibility = title.Text == "" ? Visibility.Collapsed : Visibility.Visible;
+        // The line goes through the middle of the title.
+        line.Margin = new Thickness(0, title.Text == "" ? 0 : 8, 0, 0);
+    }
+
+    protected override void Style()
+    {
+        base.Style();
+        line.BorderBrush = Look.Brush("rule");
+        back.Background = Look.System("SolidBackgroundFillColorBaseBrush", back);
+    }
+
+    protected override void Place() => Put(line, Kid("child"));
 }
 
 sealed class ToggleNode : ButtonNode
@@ -248,7 +415,7 @@ sealed class CheckNode : Node
                 b.IsChecked = Flag("mixed") ? null : Flag("active");
                 break;
             case "label":
-                if (Kid("child") is null) b.Content = new TextBlock { Text = Text("label") ?? "", TextWrapping = TextWrapping.Wrap };
+                if (Kid("child") is null) b.Content = new TextBlock { Text = Label() ?? "", TextWrapping = TextWrapping.Wrap };
                 break;
             default:
                 Common(name);
@@ -308,7 +475,7 @@ sealed class MenuNode : ButtonNode
 
     protected override void Set(string name)
     {
-        if (name is "active" or "arrow" or "primary" or "has-menu") return;
+        if (name is "active" or "arrow" or "primary" or "has-menu" or "makes-popover") return;
         base.Set(name);
     }
 
@@ -341,6 +508,8 @@ sealed class MenuNode : ButtonNode
             open.Hide();
             return;
         }
+        // It can get a new page just before it opens.
+        if (Flag("makes-popover")) Send("make-popover");
         Send("opened");
         if (Kid("popover") is PopNode p && !p.IsMenu) open = p.Flyout;
         else
@@ -414,7 +583,7 @@ sealed class LabelNode : Node
             case "chars" when Num("chars") > 0:
                 text.MinWidth = Num("chars") * 7.4;
                 break;
-            case "text-scale" or "family":
+            case "text-scale" or "family" or "bold" or "italic" or "ink":
                 Style();
                 break;
             default:
@@ -645,6 +814,12 @@ class EntryNode : Node
                 // A hint for the width, not a limit for the text.
                 if (Num("max-chars") > 0 && !Grows(true)) Box.Width = Num("max-chars") * 8 + 24;
                 break;
+            case "editable":
+                Box.IsReadOnly = !Flag("editable", true);
+                break;
+            case "most":
+                Box.MaxLength = Math.Max(0, (int)Num("most"));
+                break;
             case "xalign":
                 Box.TextAlignment = Num("xalign") > 0.7 ? TextAlignment.Right : Num("xalign") > 0.3 ? TextAlignment.Center : TextAlignment.Left;
                 break;
@@ -715,6 +890,7 @@ sealed class PasswordNode : Node
         {
             if (box.Password != (Text("text") ?? "")) box.Password = Text("text") ?? "";
         }
+        else if (name == "most") box.MaxLength = Math.Max(0, (int)Num("most"));
         else if (name == "placeholder") box.PlaceholderText = Text("placeholder") ?? "";
         else Common(name);
     }
@@ -775,6 +951,9 @@ sealed class TextNode : Node
                 break;
             case "looks" or "tagged" or "tab":
                 break;
+            case "no-undo":
+                box.ClearUndoRedoHistory();
+                break;
             default:
                 Common(name);
                 break;
@@ -784,6 +963,22 @@ sealed class TextNode : Node
     public override void Call(string name, JsonElement v)
     {
         if (name == "select" && Shown) Chars.Select(box, v);
+        if (name == "scroll-to" && Shown && v.TryGetProperty("at", out var at))
+        {
+            // Only the view moves here; the marked words stay.
+            var i = Math.Min(Chars.ToUnits(box.Text, at.GetInt32()), box.Text.Length);
+            if (i > 0 && Scroller(box) is { } s) s.ChangeView(null, Math.Max(0, box.GetRectFromCharacterIndex(i - 1, true).Top + s.VerticalOffset - s.ViewportHeight / 3), null, true);
+        }
+    }
+
+    static ScrollViewer? Scroller(DependencyObject o)
+    {
+        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(o); i++)
+        {
+            var c = VisualTreeHelper.GetChild(o, i);
+            if ((c as ScrollViewer ?? Scroller(c)) is { } s) return s;
+        }
+        return null;
     }
 }
 
@@ -798,7 +993,7 @@ class ChoiceNode : Node
         var b = new ComboBox { MinWidth = 90 };
         b.SelectionChanged += (_, _) =>
         {
-            if (b.SelectedIndex >= 0 && b.SelectedIndex != (int)n.Num("selected")) n.Send("selected", new JsonObject { ["at"] = b.SelectedIndex });
+            if (b.SelectedIndex >= 0 && b.SelectedIndex != n.Num("selected")) n.Send("selected", new JsonObject { ["at"] = b.SelectedIndex });
         };
         return b;
     }
@@ -811,7 +1006,8 @@ class ChoiceNode : Node
                 b.ItemsSource = n.Raw("items") is { ValueKind: JsonValueKind.Array } l ? l.EnumerateArray().Select(x => x.GetString() ?? "").ToList() : new List<string>();
                 goto case "selected";
             case "selected":
-                if (b.Items.Count > 0) b.SelectedIndex = (int)Math.Min(n.Num("selected"), b.Items.Count - 1);
+                // The largest number of 32 bits: nothing is selected.
+                b.SelectedIndex = b.Items.Count == 0 || n.Num("selected") >= uint.MaxValue ? -1 : (int)Math.Min(n.Num("selected"), b.Items.Count - 1);
                 return true;
             default:
                 return false;

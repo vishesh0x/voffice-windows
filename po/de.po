@@ -87,6 +87,10 @@ msgstr "Eine Datei für jeden Datensatz…"
 msgid "A large, light text across each page."
 msgstr "Ein großer, heller Text quer über jede Seite."
 
+#: crates/app/src/macro_list.rs
+msgid "A macro is a small program that does the same steps for you each time."
+msgstr "Ein Makro ist ein kleines Programm, das jedes Mal dieselben Schritte für Sie ausführt."
+
 #: crates/app/src/window.rs
 msgid "A Markdown file keeps headings, lists, links and simple formats only."
 msgstr "Eine Markdown-Datei behält nur Überschriften, Listen, Links und einfache Formate."
@@ -143,6 +147,10 @@ msgstr "Eine ganze Zahl"
 #: crates/app/src/deck/dialogs.rs
 msgid "A4 paper"
 msgstr "A4-Papier"
+
+#: crates/app/src/macros.rs
+msgid "Abort"
+msgstr "Abbrechen"
 
 #: crates/app/src/word/equation.rs
 msgid "About equal"
@@ -298,6 +306,10 @@ msgstr "Alle Briefe in einem Dokument oder eine Datei für jeden"
 msgid "All lines"
 msgstr "Alle Linien"
 
+#: crates/app/src/macro_list.rs
+msgid "All macros in it go away. You cannot undo this."
+msgstr "Alle Makros darin werden gelöscht. Das lässt sich nicht rückgängig machen."
+
 #: crates/app/src/pdf/dialogs.rs
 msgid "All pages of the file"
 msgstr "Alle Seiten der Datei"
@@ -314,6 +326,10 @@ msgstr "Alle Folien"
 msgid "All values"
 msgstr "Alle Werte"
 
+#: crates/app/src/macros.rs
+msgid "Allow until the file closes"
+msgstr "Erlauben, bis die Datei geschlossen wird"
+
 #: crates/app/src/pdf/dialogs.rs
 msgid "Also the form fields"
 msgstr "Auch die Formularfelder"
@@ -321,6 +337,10 @@ msgstr "Auch die Formularfelder"
 #: crates/app/src/i18n.rs
 msgid "Alt"
 msgstr "Alt"
+
+#: crates/app/src/macros.rs
+msgid "Always allow for this file"
+msgstr "Für diese Datei immer erlauben"
 
 #: crates/app/src/library.rs
 msgid "An empty page"
@@ -618,12 +638,18 @@ msgstr "Aufzählung"
 msgid "Calculate"
 msgstr "Berechnen"
 
+#: crates/app/src/macros.rs
+msgid "call functions of the system"
+msgstr "Funktionen des Systems aufrufen"
+
 #: crates/app/src/pdf/panel.rs
 msgid "Callout"
 msgstr "Legende"
 
 #: crates/app/src/deck/dialogs.rs
 #: crates/app/src/library.rs
+#: crates/app/src/macro_list.rs
+#: crates/app/src/macros.rs
 #: crates/app/src/pdf/dialogs.rs
 #: crates/app/src/pdf/redact.rs
 #: crates/app/src/scan.rs
@@ -686,6 +712,10 @@ msgstr "Überall ändern"
 #: crates/app/src/deck/tools.rs
 msgid "Change layout…"
 msgstr "Layout ändern…"
+
+#: crates/app/src/macros.rs
+msgid "change macros"
+msgstr "Makros ändern"
 
 #: crates/app/src/word/mod.rs
 msgid "Change the equation…"
@@ -757,6 +787,7 @@ msgstr "Dokument prüfen"
 msgid "Check the signatures"
 msgstr "Signaturen prüfen"
 
+#: crates/app/src/macro_dialog.rs
 #: crates/app/src/pdf/fields.rs
 msgid "Choices"
 msgstr "Auswahl"
@@ -827,17 +858,37 @@ msgstr "Klicken Sie auf ein Feld und schreiben Sie."
 msgid "Click an equation two times to change it."
 msgstr "Klicken Sie doppelt auf eine Gleichung, um sie zu ändern."
 
-#: crates/app/src/deck/mod.rs
-msgid "Click here and type"
-msgstr "Hier klicken und schreiben"
-
 #: crates/app/src/pdf/dialogs.rs
 msgid "Click on the page where the signature goes."
 msgstr "Klicken Sie auf die Stelle der Seite, an die die Unterschrift kommt."
 
+#: crates/app/src/deck/places.rs
+msgid "Click to add a chart"
+msgstr "Klicken, um ein Diagramm hinzuzufügen"
+
+#: crates/app/src/deck/places.rs
+msgid "Click to add a picture"
+msgstr "Klicken, um ein Bild hinzuzufügen"
+
+#: crates/app/src/deck/places.rs
+msgid "Click to add a table"
+msgstr "Klicken, um eine Tabelle hinzuzufügen"
+
+#: crates/app/src/deck/places.rs
+msgid "Click to add text"
+msgstr "Klicken, um Text hinzuzufügen"
+
+#: crates/app/src/deck/places.rs
+msgid "Click to add title"
+msgstr "Klicken, um einen Titel hinzuzufügen"
+
 #: crates/app/src/help.rs
 msgid "Click two times in the space at the top or the bottom of a page."
 msgstr "Klicken Sie doppelt in den Bereich oben oder unten auf einer Seite."
+
+#: crates/app/src/help.rs
+msgid "Click words or a dashed box, and type. Press Esc to select the whole box."
+msgstr "Klicken Sie auf Wörter oder einen gestrichelten Kasten und tippen Sie. Mit Esc wählen Sie den ganzen Kasten aus."
 
 #: crates/app/src/help.rs
 msgid "Click, or press the space bar, for the next step. Press Esc to end the show."
@@ -959,6 +1010,10 @@ msgstr "Komprimieren"
 msgid "Conditional formatting"
 msgstr "Bedingte Formatierung"
 
+#: crates/app/src/macros.rs
+msgid "connect to other computers"
+msgstr "sich mit anderen Computern verbinden"
+
 #: crates/app/src/deck/mod.rs
 msgid "Connector"
 msgstr "Verbinder"
@@ -1042,6 +1097,14 @@ msgstr "CSV, nur das aktuelle Blatt"
 msgid "Ctrl"
 msgstr "Strg"
 
+#: crates/app/src/macro_list.rs
+msgid "Ctrl+Shift+{k}"
+msgstr "Strg+Umschalt+{k}"
+
+#: crates/app/src/macro_list.rs
+msgid "Ctrl+{}"
+msgstr "Strg+{}"
+
 #: crates/app/src/deck/dialogs.rs
 #: crates/app/src/deck/mod.rs
 #: crates/app/src/sheet/mod.rs
@@ -1107,6 +1170,7 @@ msgid "Degree"
 msgstr "Grad"
 
 #: crates/app/src/deck/mod.rs
+#: crates/app/src/macro_list.rs
 #: crates/app/src/pdf/panel.rs
 #: crates/app/src/pdf/tools.rs
 #: crates/app/src/sheet/dialogs.rs
@@ -1152,6 +1216,14 @@ msgstr "Tabelle löschen"
 #: crates/app/src/pdf/mod.rs
 msgid "Delete the mark"
 msgstr "Markierung löschen"
+
+#: crates/app/src/macro_list.rs
+msgid "Delete the module"
+msgstr "Modul löschen"
+
+#: crates/app/src/macro_list.rs
+msgid "Delete the module “{}”?"
+msgstr "Modul „{}“ löschen?"
 
 #: crates/app/src/sheet/dialogs.rs
 msgid "Delete “{name}”?"
@@ -1463,6 +1535,10 @@ msgstr "Datei"
 msgid "Files"
 msgstr "Dateien"
 
+#: crates/app/src/settings.rs
+msgid "Files that may always run their macros: {}"
+msgstr "Dateien, die ihre Makros immer ausführen dürfen: {}"
+
 #: crates/app/src/word/merge.rs
 msgid "Files to make: {n}"
 msgstr "Dateien, die entstehen: {n}"
@@ -1668,6 +1744,10 @@ msgstr "Bruch"
 #: crates/app/src/sheet/tools.rs
 msgid "Freeze"
 msgstr "Fixieren"
+
+#: crates/app/src/macros.rs
+msgid "From a macro in “{}”"
+msgstr "Von einem Makro in „{}“"
 
 #: crates/app/src/pdf/dialogs.rs
 msgid "From the bottom, %"
@@ -1909,6 +1989,10 @@ msgstr "Zeilen ausblenden"
 msgid "Hide sheet"
 msgstr "Blatt ausblenden"
 
+#: crates/app/src/macros.rs
+msgid "hide what they do"
+msgstr "verbergen, was sie tun"
+
 #: crates/app/src/pdf/commands.rs
 #: crates/app/src/pdf/mod.rs
 #: crates/app/src/word/tools.rs
@@ -1942,6 +2026,10 @@ msgstr "Wenn die Ränder nicht stimmen, drücken Sie „Ränder“ und ziehen Si
 #: crates/app/src/window.rs
 msgid "If you save over it, the changes of the other program are lost."
 msgstr "Wenn Sie darüber speichern, gehen die Änderungen des anderen Programms verloren."
+
+#: crates/app/src/macros.rs
+msgid "Ignore"
+msgstr "Ignorieren"
 
 #: crates/app/src/spelling.rs
 #: crates/app/src/word/dialogs.rs
@@ -2092,6 +2180,10 @@ msgstr "Alle Zeilen auf einer Seite halten"
 msgid "Keep the text"
 msgstr "Text übernehmen"
 
+#: crates/app/src/macros.rs
+msgid "Keep them off"
+msgstr "Ausgeschaltet lassen"
+
 #: crates/app/src/word/dialogs.rs
 msgid "Keep with the next paragraph"
 msgstr "Beim nächsten Absatz halten"
@@ -2162,6 +2254,10 @@ msgstr "Links, zentriert, rechts, Blocksatz"
 msgid "Legal"
 msgstr "Legal"
 
+#: crates/app/src/macro_dialog.rs
+msgid "Less"
+msgstr "Weniger"
+
 #: crates/app/src/sheet/dialogs.rs
 msgid "less than"
 msgstr "kleiner als"
@@ -2169,6 +2265,10 @@ msgstr "kleiner als"
 #: crates/app/src/library.rs
 msgid "Lesson"
 msgstr "Unterrichtsstunde"
+
+#: crates/app/src/macros.rs
+msgid "Let the macros in “{}” run?"
+msgstr "Makros in „{}“ ausführen?"
 
 #: crates/app/src/deck/presenter.rs
 msgid "Let the time run"
@@ -2320,6 +2420,24 @@ msgstr "Scanner werden gesucht…"
 msgid "lower case"
 msgstr "kleinbuchstaben"
 
+#: crates/app/src/macro_list.rs
+#: crates/app/src/settings.rs
+msgid "Macros"
+msgstr "Makros"
+
+#: crates/app/src/macros.rs
+msgid "Macros are small programs in a file. They can change this document. In Voffice they cannot use your files, the internet or other programs. Say yes only when you know who made the file."
+msgstr "Makros sind kleine Programme in einer Datei. Sie können dieses Dokument ändern. In Voffice können sie nicht auf Ihre Dateien, das Internet oder andere Programme zugreifen. Stimmen Sie nur zu, wenn Sie wissen, von wem die Datei stammt."
+
+#: crates/app/src/macros.rs
+msgid "Macros do not run in this kind of document yet."
+msgstr "Makros laufen in dieser Art von Dokument noch nicht."
+
+#: crates/app/src/macros.rs
+#: crates/app/src/window.rs
+msgid "Macros…"
+msgstr "Makros…"
+
 #: crates/app/src/library.rs
 msgid "Made for paper people"
 msgstr "Gemacht für Papiermenschen"
@@ -2468,6 +2586,10 @@ msgstr "Millimeter"
 msgid "Minutes between automatic saves"
 msgstr "Minuten zwischen automatischem Speichern"
 
+#: crates/app/src/macros.rs
+msgid "Module {module}, line {line}."
+msgstr "Modul {module}, Zeile {line}."
+
 #: crates/app/src/library.rs
 msgid "Money in and money out"
 msgstr "Geld rein und raus"
@@ -2477,6 +2599,7 @@ msgid "Monthly budget"
 msgstr "Monatsbudget"
 
 #: crates/app/src/library.rs
+#: crates/app/src/macro_dialog.rs
 msgid "More"
 msgstr "Mehr"
 
@@ -2581,6 +2704,10 @@ msgstr "Name jeder Datei"
 msgid "Name of the cell"
 msgstr "Name der Zelle"
 
+#: crates/app/src/macro_list.rs
+msgid "Name of the module"
+msgstr "Name des Moduls"
+
 #: crates/app/src/sheet/dialogs.rs
 msgid "Name or what it does"
 msgstr "Name oder was sie tut"
@@ -2616,6 +2743,10 @@ msgstr "Neue Endnote"
 #: crates/app/src/word/dialogs.rs
 msgid "New footnote"
 msgstr "Neue Fußnote"
+
+#: crates/app/src/macro_list.rs
+msgid "New module"
+msgstr "Neues Modul"
 
 #: crates/app/src/pdf/dialogs.rs
 msgid "New note"
@@ -2684,6 +2815,10 @@ msgstr "Als Nächstes: das Ende"
 #: crates/app/src/deck/dialogs.rs
 msgid "Night to teal"
 msgstr "Nacht zu Petrol"
+
+#: crates/app/src/macros.rs
+msgid "No"
+msgstr "Nein"
 
 #: crates/app/src/sheet/tools.rs
 #: crates/app/src/word/tools.rs
@@ -2893,6 +3028,7 @@ msgstr "Zahlen aus"
 msgid "Object"
 msgstr "Objekt"
 
+#: crates/app/src/macros.rs
 #: crates/app/src/ui.rs
 msgid "OK"
 msgstr "OK"
@@ -3372,6 +3508,10 @@ msgstr "Drücken Sie F5. Umschalt+F5 beginnt bei der Folie, die Sie gerade sehen
 msgid "Press F7 to see all wrong words at one time."
 msgstr "Drücken Sie F7, um alle falschen Wörter auf einmal zu sehen."
 
+#: crates/app/src/macros.rs
+msgid "press keys for you"
+msgstr "Tasten für Sie drücken"
+
 #: crates/app/src/help.rs
 msgid "Press the buttons, or write as in LaTeX. You see the equation while you write."
 msgstr "Drücken Sie die Tasten oder schreiben Sie wie in LaTeX. Sie sehen die Gleichung beim Schreiben."
@@ -3507,6 +3647,14 @@ msgstr "Optionsfeld, aus"
 msgid "radio button, on"
 msgstr "Optionsfeld, an"
 
+#: crates/app/src/macros.rs
+msgid "read settings of the computer"
+msgstr "Einstellungen des Computers lesen"
+
+#: crates/app/src/macros.rs
+msgid "read, write or delete files"
+msgstr "Dateien lesen, schreiben oder löschen"
+
 #: crates/app/src/scan.rs
 msgid "Reads the words and opens them as a document"
 msgstr "Liest die Wörter und öffnet sie als Dokument"
@@ -3619,9 +3767,14 @@ msgstr "Passwort entfernen"
 msgid "Remove what is marked?"
 msgstr "Entfernen, was markiert ist?"
 
+#: crates/app/src/macro_list.rs
 #: crates/app/src/sheet/dialogs.rs
 msgid "Rename"
 msgstr "Umbenennen"
+
+#: crates/app/src/macro_list.rs
+msgid "Rename the module"
+msgstr "Modul umbenennen"
 
 #: crates/app/src/sheet/dialogs.rs
 msgid "Rename the sheet"
@@ -3678,6 +3831,10 @@ msgstr "Bericht"
 #: crates/app/src/word/panel.rs
 msgid "Resolve"
 msgstr "Erledigt"
+
+#: crates/app/src/macros.rs
+msgid "Retry"
+msgstr "Wiederholen"
 
 #: crates/app/src/deck/dialogs.rs
 msgid "Reveal"
@@ -3747,6 +3904,14 @@ msgstr "Zeile {a}, Spalte {b}"
 #: crates/app/src/sheet/tools.rs
 msgid "Rows and columns before the cell"
 msgstr "Zeilen und Spalten vor der Zelle"
+
+#: crates/app/src/macro_list.rs
+msgid "Run"
+msgstr "Ausführen"
+
+#: crates/app/src/macro_list.rs
+msgid "Run the selected macro"
+msgstr "Das ausgewählte Makro ausführen"
 
 #: crates/app/src/library.rs
 msgid "Résumé"
@@ -4081,6 +4246,10 @@ msgstr "Zahlen anzeigen"
 msgid "Show only some rows"
 msgstr "Nur einige Zeilen anzeigen"
 
+#: crates/app/src/macros.rs
+msgid "Show the line"
+msgstr "Zeile anzeigen"
+
 #: crates/app/src/word/tools.rs
 msgid "Show them"
 msgstr "Anzeigen"
@@ -4258,6 +4427,10 @@ msgstr "Durchgezogen"
 msgid "Some files are no pictures"
 msgstr "Einige Dateien sind keine Bilder"
 
+#: crates/app/src/macro_list.rs
+msgid "Some of the macros are damaged. Voffice could not read them."
+msgstr "Einige der Makros sind beschädigt. Voffice konnte sie nicht lesen."
+
 #: crates/app/src/window.rs
 msgid "Someone moved or deleted it. Save it again in the same place, or under another name."
 msgstr "Jemand hat sie verschoben oder gelöscht. Speichern Sie sie wieder am selben Ort oder unter einem anderen Namen."
@@ -4424,6 +4597,10 @@ msgstr "Ab dieser Folie starten"
 msgid "Start on a new page"
 msgstr "Auf einer neuen Seite beginnen"
 
+#: crates/app/src/macros.rs
+msgid "start other programs"
+msgstr "andere Programme starten"
+
 #: crates/app/src/settings.rs
 #: crates/app/src/window.rs
 msgid "Start the slide show"
@@ -4437,9 +4614,20 @@ msgstr "Die Zeit wieder bei null beginnen"
 msgid "Start Voffice again. It asks if you want the work back that you did not save."
 msgstr "Starten Sie Voffice neu. Es fragt, ob Sie die nicht gespeicherte Arbeit zurückhaben wollen."
 
+#: crates/app/src/macros.rs
+msgid "start when the file opens or closes"
+msgstr "beim Öffnen oder Schließen der Datei starten"
+
+#: crates/app/src/macro_dialog.rs
+#: crates/app/src/macros.rs
 #: crates/app/src/pdf/redact.rs
 msgid "Stop"
 msgstr "Stopp"
+
+#: crates/app/src/macro_dialog.rs
+#: crates/app/src/macros.rs
+msgid "Stop the macro"
+msgstr "Makro anhalten"
 
 #: crates/app/src/deck/presenter.rs
 msgid "Stop the time"
@@ -4614,6 +4802,10 @@ msgstr "Text in der Zelle"
 msgid "Text in the middle"
 msgstr "Text in der Mitte"
 
+#: crates/app/src/macro_list.rs
+msgid "Text of the macro"
+msgstr "Text des Makros"
+
 #: crates/app/src/pdf/dialogs.rs
 msgid "Text on the page"
 msgstr "Text auf der Seite"
@@ -4637,6 +4829,10 @@ msgstr "Damit bleibt nichts vom Bild übrig."
 #: crates/app/src/sheet/typing.rs
 msgid "The active cell. Type a cell or a name and press Enter to go to it."
 msgstr "Die aktive Zelle. Geben Sie eine Zelle oder einen Namen ein und drücken Sie Eingabe, um dorthin zu gehen."
+
+#: crates/app/src/macro_list.rs
+msgid "The author of this file locked the text of the macros with a password."
+msgstr "Der Autor dieser Datei hat den Text der Makros mit einem Passwort gesperrt."
 
 #: crates/app/src/sheet/typing.rs
 msgid "The cell does not take this"
@@ -4699,6 +4895,10 @@ msgstr "Die Datei kam nicht an ihren Platz"
 msgid "The file has no list of its chapters."
 msgstr "Die Datei hat keine Liste ihrer Kapitel."
 
+#: crates/app/src/macros.rs
+msgid "The file has no macro with the name “{}”."
+msgstr "Die Datei enthält kein Makro mit dem Namen „{}“."
+
 #: crates/app/src/word/merge.rs
 msgid "The file has no records. The first row needs the names of the fields, and each row after it is one record."
 msgstr "Die Datei hat keine Datensätze. Die erste Zeile braucht die Namen der Felder, und jede Zeile danach ist ein Datensatz."
@@ -4758,6 +4958,42 @@ msgstr "Die Liste braucht mindestens einen Wert."
 #: crates/app/src/sheet/dialogs.rs
 msgid "The list of this cell is empty."
 msgstr "Die Liste dieser Zelle ist leer."
+
+#: crates/app/src/macros.rs
+msgid "The macro is done"
+msgstr "Das Makro ist fertig"
+
+#: crates/app/src/macros.rs
+msgid "The macro stopped"
+msgstr "Das Makro wurde angehalten"
+
+#: crates/app/src/macros.rs
+msgid "The macro stopped because of a fault in Voffice. The document is as it was."
+msgstr "Das Makro wurde wegen eines Fehlers in Voffice angehalten. Das Dokument ist unverändert."
+
+#: crates/app/src/macros.rs
+msgid "The macro stopped with an error"
+msgstr "Das Makro wurde mit einem Fehler angehalten"
+
+#: crates/app/src/macros.rs
+msgid "The macro stopped."
+msgstr "Das Makro wurde angehalten."
+
+#: crates/app/src/macros.rs
+msgid "The macro “{}” is done."
+msgstr "Das Makro „{}“ ist fertig."
+
+#: crates/app/src/macros.rs
+msgid "The macro “{}” is working…"
+msgstr "Das Makro „{}“ läuft…"
+
+#: crates/app/src/window.rs
+msgid "The macros need a file of the kind .{a}. A save makes a new file."
+msgstr "Die Makros brauchen eine Datei vom Typ .{a}. Beim Speichern entsteht eine neue Datei."
+
+#: crates/app/src/macro_list.rs
+msgid "The macros of this file cannot hold the letter “{}”."
+msgstr "Die Makros dieser Datei können das Zeichen „{}“ nicht enthalten."
 
 #: crates/app/src/word/dialogs.rs
 msgid "The margins leave no room for text. Use smaller margins."
@@ -4879,6 +5115,10 @@ msgstr "Die Folie jetzt"
 msgid "The spell check is off."
 msgstr "Die Rechtschreibprüfung ist aus."
 
+#: crates/app/src/macros.rs
+msgid "The text of these macros also wants to:"
+msgstr "Der Text dieser Makros will außerdem:"
+
 #: crates/app/src/word/dialogs.rs
 msgid "The thesaurus does not know this word."
 msgstr "Der Thesaurus kennt dieses Wort nicht."
@@ -4955,6 +5195,10 @@ msgstr "Dick außen herum"
 msgid "Thin"
 msgstr "Dünn"
 
+#: crates/app/src/macros.rs
+msgid "This button starts a macro that is not in the file."
+msgstr "Diese Schaltfläche startet ein Makro, das nicht in der Datei ist."
+
 #: crates/app/src/sheet/commands.rs
 msgid "This chart stays as it is in the file. You can move it, change its size or delete it."
 msgstr "Dieses Diagramm bleibt in der Datei, wie es ist. Sie können es verschieben, seine Größe ändern oder es löschen."
@@ -4976,6 +5220,10 @@ msgstr "Dieses Dokument geht verloren, wenn Sie es nicht speichern."
 msgid "This field cannot be changed."
 msgstr "Dieses Feld lässt sich nicht ändern."
 
+#: crates/app/src/macro_list.rs
+msgid "This file also has scripts in other languages. Voffice does not run them."
+msgstr "Diese Datei enthält auch Skripte in anderen Sprachen. Voffice führt sie nicht aus."
+
 #: crates/app/src/main.rs
 msgid "this file cannot become a PDF here"
 msgstr "diese Datei kann hier keine PDF werden"
@@ -4988,9 +5236,21 @@ msgstr "Diese Datei kann nicht PDF/A werden"
 msgid "This file has a form of an old kind (XFA) that Voffice cannot fill in."
 msgstr "Diese Datei hat ein Formular alter Art (XFA), das Voffice nicht ausfüllen kann."
 
+#: crates/app/src/macros.rs
+msgid "This file has macros. They are off."
+msgstr "Diese Datei enthält Makros. Sie sind ausgeschaltet."
+
 #: crates/app/src/pdf/dialogs.rs
 msgid "This file has no digital signature. A drawn signature is only a picture, so Voffice cannot check it."
 msgstr "Diese Datei hat keine digitale Signatur. Eine gezeichnete Unterschrift ist nur ein Bild, daher kann Voffice sie nicht prüfen."
+
+#: crates/app/src/macro_list.rs
+msgid "This file has no macros"
+msgstr "Diese Datei enthält keine Makros"
+
+#: crates/app/src/macro_list.rs
+msgid "This file has no macros."
+msgstr "Diese Datei enthält keine Makros."
 
 #: crates/app/src/pdf/dialogs.rs
 msgid "This file has only one page."
@@ -5214,6 +5474,10 @@ msgstr "Übergang"
 msgid "Transition…"
 msgstr "Übergang…"
 
+#: crates/app/src/macros.rs
+msgid "Try again"
+msgstr "Erneut versuchen"
+
 #: crates/app/src/library.rs
 msgid "Try fewer letters, or open the file with Ctrl+O."
 msgstr "Versuchen Sie weniger Buchstaben oder öffnen Sie die Datei mit Strg+O."
@@ -5221,6 +5485,10 @@ msgstr "Versuchen Sie weniger Buchstaben oder öffnen Sie die Datei mit Strg+O."
 #: crates/app/src/deck/tools.rs
 msgid "Turn"
 msgstr "Drehen"
+
+#: crates/app/src/settings.rs
+msgid "Turn all off"
+msgstr "Alle ausschalten"
 
 #: crates/app/src/word/dialogs.rs
 msgid "Turn on"
@@ -5285,6 +5553,10 @@ msgstr "Ausgewählten Text unterstreichen"
 msgid "Undo"
 msgstr "Rückgängig"
 
+#: crates/app/src/macros.rs
+msgid "Undo takes back what the macro did until then."
+msgstr "„Rückgängig“ nimmt zurück, was das Makro bis dahin getan hat."
+
 #: crates/app/src/deck/tools.rs
 #: crates/app/src/settings.rs
 msgid "Ungroup"
@@ -5338,6 +5610,10 @@ msgstr "Bild verwenden…"
 #: crates/app/src/word/dialogs.rs
 msgid "Use for the whole document"
 msgstr "Für das ganze Dokument verwenden"
+
+#: crates/app/src/macro_list.rs
+msgid "Use letters, digits and “_”. The first one is a letter."
+msgstr "Verwenden Sie Buchstaben, Ziffern und „_“. Das erste Zeichen ist ein Buchstabe."
 
 #: crates/app/src/sheet/mod.rs
 msgid "Use the selected cells"
@@ -5425,6 +5701,10 @@ msgstr "Voffice konnte diese Datei nicht lesen."
 msgid "Voffice does not know"
 msgstr "Voffice kennt nicht"
 
+#: crates/app/src/macros.rs
+msgid "Voffice does not let them do that."
+msgstr "Voffice lässt das nicht zu."
+
 #: crates/app/src/window.rs
 msgid "Voffice does not open this link"
 msgstr "Voffice öffnet diesen Link nicht"
@@ -5505,6 +5785,10 @@ msgstr "Wann, wo und was"
 #: crates/app/src/deck/dialogs.rs
 msgid "Where does the colour go?"
 msgstr "Wohin kommt die Farbe?"
+
+#: crates/app/src/help.rs
+msgid "While you type, drag the frame to move the box, or drag a small square on the frame to change its size."
+msgstr "Ziehen Sie beim Tippen am Rahmen, um den Kasten zu verschieben, oder an einem kleinen Quadrat am Rahmen, um seine Größe zu ändern."
 
 #: crates/app/src/ui.rs
 msgid "White"
@@ -5635,6 +5919,10 @@ msgstr "Wird bearbeitet…"
 msgid "Wrap text"
 msgstr "Textumbruch"
 
+#: crates/app/src/macro_list.rs
+msgid "Write a macro"
+msgstr "Makro schreiben"
+
 #: crates/app/src/help.rs
 msgid "Write an equation"
 msgstr "Eine Gleichung schreiben"
@@ -5642,6 +5930,10 @@ msgstr "Eine Gleichung schreiben"
 #: crates/app/src/word/equation.rs
 msgid "Write as in LaTeX: x^2, a_1, \\frac{a}{b}, \\sqrt{x}, \\alpha. Select a part and press a button to put it inside."
 msgstr "Schreiben Sie wie in LaTeX: x^2, a_1, \\frac{a}{b}, \\sqrt{x}, \\alpha. Wählen Sie einen Teil aus und drücken Sie eine Taste, um ihn einzusetzen."
+
+#: crates/app/src/help.rs
+msgid "Write on a slide"
+msgstr "Auf eine Folie schreiben"
 
 #: crates/app/src/help.rs
 msgid "Write one letter to many people"
@@ -5672,6 +5964,10 @@ msgstr "Schreiben Sie {page} für die Seitenzahl, {pages} für die Anzahl der Se
 #: crates/app/src/ui.rs
 msgid "Yellow"
 msgstr "Gelb"
+
+#: crates/app/src/macros.rs
+msgid "Yes"
+msgstr "Ja"
 
 #: crates/app/src/library.rs
 msgid "YESTERDAY"

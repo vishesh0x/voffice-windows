@@ -67,6 +67,22 @@ abstract class Node
     public IEnumerable<Node> KidsAt(string slot) => Kids.Where(k => k.Slot == slot).Select(k => k.It);
     public bool Has(string c) => (" " + Text("classes") + " ").Contains(" " + c + " ");
     public bool Visible => Flag("visible", true);
+    /// <summary>The words on it. "_" stands before the letter that presses it with Alt.</summary>
+    protected string? Label()
+    {
+        if (Text("label") is not { } t || !Flag("mnemonic")) return Text("label");
+        var s = new global::System.Text.StringBuilder();
+        for (var i = 0; i < t.Length; i++)
+        {
+            if (t[i] != '_' || i + 1 == t.Length) s.Append(t[i]);
+            else
+            {
+                if (t[++i] != '_') El0.AccessKey = char.ToUpperInvariant(t[i]).ToString();
+                s.Append(t[i]);
+            }
+        }
+        return s.ToString();
+    }
     /// <summary>The words in it, for screen readers.</summary>
     public string Words => string.Join(", ", new[] { Text("label") ?? Text("title") }.Concat(Kids.Where(k => k.Slot != "popover").Select(k => k.It.Words)).Where(w => !string.IsNullOrEmpty(w)));
 
@@ -95,7 +111,7 @@ abstract class Node
                 case "input":
                     Inputs();
                     break;
-                case "visible" or "hexpand" or "vexpand" or "halign" or "valign" or "width-request" or "height-request" or "margin-start" or "margin-end" or "margin-top" or "margin-bottom" or "xalign":
+                case "visible" or "hexpand" or "vexpand" or "halign" or "valign" or "width-request" or "height-request" or "margin-start" or "margin-end" or "margin-top" or "margin-bottom" or "xalign" or "at":
                     Layout();
                     Parent?.PartChanged(this);
                     break;

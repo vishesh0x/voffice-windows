@@ -43,6 +43,10 @@ crate::class! {
     CenterBox: Widget;
     DrawingArea: Widget;
     FontBox: Widget;
+    Fixed: Widget;
+    PickList: Widget;
+    Scale: Widget;
+    ProgressBar: Widget;
     Window: Widget;
     ApplicationWindow: Window, Widget;
     HeaderBar: Widget;
@@ -113,7 +117,7 @@ macro_rules! starts {
         }
     )* };
 }
-starts! { Box Button ToggleButton CheckButton MenuButton Label Image Picture Entry SearchEntry PasswordEntry ScrolledWindow ListBox ListBoxRow FlowBox
+starts! { DropDown Fixed Box Button ToggleButton CheckButton MenuButton Label Image Picture Entry SearchEntry PasswordEntry ScrolledWindow ListBox ListBoxRow FlowBox
     FlowBoxChild Grid Overlay StackSwitcher Paned Popover Revealer Spinner Frame CenterBox DrawingArea Window ApplicationWindow HeaderBar ToolbarView
     OverlaySplitView NavigationSplitView Clamp BreakpointBin Banner StatusPage PreferencesGroup ActionRow SwitchRow ComboRow EntryRow PasswordEntryRow ExpanderRow SplitButton
     ButtonContent Application }
@@ -128,7 +132,7 @@ macro_rules! news {
         }
     )* };
 }
-news! { Button ToggleButton Overlay Stack Popover Entry HeaderBar ToolbarView PreferencesPage PreferencesGroup FileFilter ListBox ScrolledWindow Picture }
+news! { CheckButton ProgressBar Button ToggleButton Overlay Stack Popover Entry HeaderBar ToolbarView PreferencesPage PreferencesGroup FileFilter ListBox ScrolledWindow Picture }
 
 /// Properties that are plain values: `name set_name "wire": type`.
 macro_rules! props {
@@ -168,14 +172,13 @@ macro_rules! props {
 
 props! {
     Button { child set_child "child" kid; icon_name set_icon_name "icon" icon; }
-    CheckButton { child set_child "child" kid; is_active set_active "active" bool; label set_label "label" maybe; is_inconsistent set_inconsistent "mixed" bool; }
-    ToggleButton { is_active set_active "active" bool; }
+    CheckButton { child set_child "child" kid; label set_label "label" maybe; uses_underline set_use_underline "mnemonic" bool; is_inconsistent set_inconsistent "mixed" bool; }
     MenuButton { icon_name set_icon_name "icon" icon; is_active set_active "active" bool; is_primary set_primary "primary" bool; child set_child "child" kid; }
     Label { label set_label "label" text; is_selectable set_selectable "selectable" bool; wraps set_wrap "wrap" bool; max_width_chars set_max_width_chars "max-chars" int;
         width_chars set_width_chars "chars" int; lines set_lines "lines" int; _e set_ellipsize "ellipsize" [pango::EllipsizeMode]; _j set_justify "justify" [Justification]; }
     Image { pixel_size set_pixel_size "pixel-size" int; }
     Picture { _f set_content_fit "fit" [ContentFit]; can_shrink set_can_shrink "shrink" bool; }
-    Entry { placeholder set_placeholder_text "placeholder" maybe; width_chars set_width_chars "chars" int; }
+    Entry { is_editable set_editable "editable" bool; shows_text set_visibility "shows-text" bool; max_length set_max_length "most" int; placeholder set_placeholder_text "placeholder" maybe; width_chars set_width_chars "chars" int; }
     ScrolledWindow { child set_child "child" kid; }
     ListBoxRow { child set_child "child" kid; is_selectable set_selectable "selectable" bool; is_activatable set_activatable "activatable" bool; }
     FlowBox { a set_max_children_per_line "most" int; b set_min_children_per_line "least" int; }
@@ -183,7 +186,8 @@ props! {
     Paned { position set_position "position" int; end_child set_end_child "end" kid; start_child set_start_child "start" kid; }
     Popover { child set_child "child" kid; has_arrow set_has_arrow "arrow" bool; }
     Revealer { child set_child "child" kid; reveals_child set_reveal_child "reveal" bool; }
-    Frame { child set_child "child" kid; }
+    Frame { child set_child "child" kid; label set_label "label" maybe; }
+    ProgressBar { fraction set_fraction "value" num; }
     CenterBox { a set_start_widget "start" kid; b set_center_widget "center" kid; c set_end_widget "end" kid; }
     Window { child set_child "child" kid; title set_title "title" maybe; is_resizable set_resizable "resizable" bool; is_decorated set_decorated "decorated" bool; is_modal set_modal "modal" bool; }
     ApplicationWindow { content set_content "child" kid; }
@@ -309,7 +313,14 @@ impl<T: ObjectType> Builder<T> {
         self
     }
     pub fn model(self, m: &StringList) -> Self {
-        self.0.object().attach("model", m.clone());
+        let o = self.0.object();
+        o.attach("model", m.clone());
+        let me = o.downgrade();
+        m.on_notify("items", move |m: &StringList| {
+            if let Some(o) = me.upgrade() {
+                o.set("items", m.get("items"));
+            }
+        });
         self.with("items", m.get("items"))
     }
     pub fn buffer(self, b: &crate::text::TextBuffer) -> Self {
@@ -360,7 +371,8 @@ build! {
     default_height "default-height" i32; content_width "width" i32; content_height "height" i32; decorated "decorated" bool; modal "modal" bool; pixel_size "pixel-size" i32;
     can_shrink "shrink" bool; content_fit "fit" ContentFit; spinning "spinning" bool; transition_type "transition" RevealerTransitionType; selected "selected" u32;
     search_enabled "search" bool; pin_sidebar "pin" bool; monospace "mono" bool; accepts_tab "tab" bool; top_margin "pad-top" i32; bottom_margin "pad-bottom" i32; left_margin "pad-left" i32;
-    right_margin "pad-right" i32; max_height "max-rows" u32; with_alpha "alpha" bool;
+    use_underline "mnemonic" bool; yalign "yalign" f32; max_content_width "max-width" i32; follows_content_size "natural" bool; can_close "can-close" bool; editable "editable" bool;
+    cursor_visible "caret" bool; max_length "most" i32; sensitive "sensitive" bool; right_margin "pad-right" i32; max_height "max-rows" u32; with_alpha "alpha" bool;
 }
 /// `wrap_mode` and `popover position` take types of two families.
 impl<T: ObjectType> Builder<T> {
@@ -424,12 +436,69 @@ impl Button {
     }
 }
 
+/// The place of the letters in a field.
+pub trait EntryExt: IsA<Widget> {
+    fn set_alignment(&self, x: f32) {
+        self.upcast_ref::<Widget>().set("xalign", f64::from(x).to_value());
+    }
+}
+impl EntryExt for Entry {}
+
+/// What each kind of popover can do.
+pub trait PopoverExt: IsA<Popover> {
+    fn set_pointing_to(&self, r: Option<&gdk::Rectangle>) {
+        self.upcast_ref::<Popover>().set_pointing_to(r);
+    }
+    fn connect_closed(&self, f: impl Fn(&Popover) + 'static) {
+        self.upcast_ref::<Popover>().connect_closed(f);
+    }
+    fn popup(&self) {
+        self.upcast_ref::<Popover>().popup();
+    }
+}
+impl<T: IsA<Popover>> PopoverExt for T {}
+
+impl ToggleButton {
+    pub fn is_active(&self) -> bool {
+        self.flag("active")
+    }
+    /// Also a change by the program is told, as in GTK.
+    pub fn set_active(&self, on: bool) {
+        if self.is_active() != on {
+            self.set("active", on.to_value());
+            self.emit("toggled", &[]);
+        }
+    }
+}
+
 impl CheckButton {
     pub fn with_label(t: &str) -> CheckButton {
         CheckButton::builder().label(t).build()
     }
     pub fn set_group(&self, g: Option<&CheckButton>) {
         self.set("group", g.cloned().to_value());
+        if let Some(g) = g {
+            g.put("grouped", true.to_value(), false);
+        }
+    }
+    pub fn is_active(&self) -> bool {
+        self.flag("active")
+    }
+    /// Of a group of buttons only one is on.
+    pub fn set_active(&self, on: bool) {
+        let head = self.get("group").get::<CheckButton>().unwrap_or_else(|_| self.clone());
+        if on && head.flag("grouped") {
+            for o in wire::every::<CheckButton>() {
+                if o != *self && (o == head || o.get("group") == head.to_value()) && o.is_active() {
+                    o.set("active", false.to_value());
+                    o.emit("toggled", &[]);
+                }
+            }
+        }
+        if self.is_active() != on {
+            self.set("active", on.to_value());
+            self.emit("toggled", &[]);
+        }
     }
 }
 
@@ -466,7 +535,16 @@ impl MenuButton {
     pub fn menu_model(&self) -> Option<Menu> {
         menu_of(self)
     }
+    /// `f` runs before each time that it opens, and can give it a new page.
+    pub fn set_create_popup_func(&self, f: impl Fn(&MenuButton) + 'static) {
+        self.set("makes-popover", true.to_value());
+        self.on("make-popover", move |b, _| {
+            f(b);
+            Value::None
+        });
+    }
     pub fn popup(&self) {
+        self.emit("make-popover", &[]);
         self.set("active", true.to_value());
         wire::call("open", json!({ "id": self.id() }));
     }
@@ -510,6 +588,10 @@ impl Label {
         let (scale, family) = a.map(pango::AttrList::whole).unwrap_or_default();
         self.set("text-scale", scale.to_value());
         self.set("family", family.to_value());
+        let (bold, slant, ink) = a.map(pango::AttrList::letters).unwrap_or_default();
+        self.set("bold", bold.to_value());
+        self.set("italic", slant.to_value());
+        self.set("ink", ink.map(|c| f64::from(u32::from(c[0] >> 8) << 16 | u32::from(c[1] >> 8) << 8 | u32::from(c[2] >> 8))).map_or(Value::None, |v| v.to_value()));
     }
 }
 
@@ -570,6 +652,28 @@ impl SearchEntry {
 }
 
 impl StringList {
+    pub fn n_items(&self) -> u32 {
+        match self.get("items") {
+            Value::List(l) => l.len() as u32,
+            _ => 0,
+        }
+    }
+    pub fn string(&self, i: u32) -> Option<GString> {
+        match self.get("items") {
+            Value::List(l) => l.get(i as usize)?.str().map(Into::into),
+            _ => None,
+        }
+    }
+    pub fn splice(&self, at: u32, gone: u32, new: &[&str]) {
+        let mut l = match self.get("items") {
+            Value::List(l) => (*l).clone(),
+            _ => Vec::new(),
+        };
+        let at = (at as usize).min(l.len());
+        let end = (at + gone as usize).min(l.len());
+        l.splice(at..end, new.iter().map(|t| t.to_value()));
+        self.set("items", Value::List(l.into()));
+    }
     pub fn new(l: &[&str]) -> StringList {
         let s: StringList = new();
         s.set("items", Value::List(l.iter().map(|t| t.to_value()).collect::<Vec<_>>().into()));
@@ -600,6 +704,11 @@ impl DropDown {
 }
 
 impl Adjustment {
+    pub fn new(v: f64, lower: f64, upper: f64, step: f64, big: f64, page: f64) -> Adjustment {
+        let a: Adjustment = new();
+        a.configure(v, lower, upper, step, big, page);
+        a
+    }
     pub(crate) fn plain() -> Adjustment {
         new()
     }
@@ -607,7 +716,7 @@ impl Adjustment {
         self.number("value")
     }
     pub fn set_value(&self, v: f64) {
-        self.set("value", v.clamp(0.0, (self.upper() - self.page_size()).max(0.0)).to_value());
+        self.set("value", v.clamp(self.lower(), (self.upper() - self.page_size()).max(self.lower())).to_value());
     }
     /// Moves just enough to show a part.
     pub fn clamp_page(&self, a: f64, b: f64) {
@@ -622,15 +731,19 @@ impl Adjustment {
         self.number("upper")
     }
     pub fn lower(&self) -> f64 {
-        0.0
+        self.number("lower")
     }
     pub fn page_size(&self) -> f64 {
         self.number("page")
     }
-    pub fn configure(&self, v: f64, _: f64, upper: f64, _: f64, _: f64, page: f64) {
+    pub fn configure(&self, v: f64, lower: f64, upper: f64, step: f64, big: f64, page: f64) {
+        for (n, x) in [("lower", lower), ("step", step), ("big-step", big)] {
+            self.set(n, x.to_value());
+        }
         self.set("upper", upper.to_value());
         self.set("page", page.to_value());
         self.set_value(v);
+        self.emit("changed", &[]);
     }
 }
 
@@ -718,6 +831,9 @@ impl ListBox {
             r.set("filtered", (!f(&r)).to_value());
         }
     }
+    pub fn set_activate_on_single_click(&self, v: bool) {
+        self.set("one-click", v.to_value());
+    }
     pub fn set_placeholder(&self, w: Option<&impl IsA<Widget>>) {
         self.set_kid("placeholder", w.map(|w| w.upcast_ref::<Widget>()));
     }
@@ -742,6 +858,91 @@ impl ListBoxRow {
     }
     pub fn is_selected(&self) -> bool {
         self.parent().is_some_and(|p| p.get("selected") == self.to_value())
+    }
+}
+
+/// Nothing in a list is selected.
+pub const INVALID_LIST_POSITION: u32 = u32::MAX;
+
+/// Each part at a place of its own.
+impl Fixed {
+    pub fn put(&self, w: &impl IsA<Widget>, x: f64, y: f64) {
+        self.move_(w, x, y);
+        self.put_kid("item", w);
+    }
+    pub fn move_(&self, w: &impl IsA<Widget>, x: f64, y: f64) {
+        w.upcast_ref::<Widget>().set("at", Value::List(vec![x.to_value(), y.to_value()].into()));
+    }
+}
+
+/// A list of texts where the person selects one, or several with Ctrl and Shift.
+impl PickList {
+    pub fn new(many: bool) -> PickList {
+        let l: PickList = new();
+        l.set("many", many.to_value());
+        l
+    }
+    pub fn set_items(&self, l: &[String]) {
+        self.set("items", Value::List(l.iter().map(ToValue::to_value).collect::<Vec<_>>().into()));
+    }
+    pub fn picked(&self) -> Vec<usize> {
+        match self.get("picked") {
+            Value::List(l) => l.iter().filter_map(|v| v.get::<f64>().ok()).map(|n| n as usize).collect(),
+            _ => Vec::new(),
+        }
+    }
+    pub fn set_picked(&self, l: &[usize]) {
+        self.set("picked", Value::List(l.iter().map(|n| (*n as f64).to_value()).collect::<Vec<_>>().into()));
+    }
+    pub fn connect_picked(&self, f: impl Fn(Vec<usize>) + 'static) {
+        self.on_notify("picked", move |l: &PickList| f(l.picked()));
+    }
+    /// Two clicks on a row, or Enter.
+    pub fn connect_activate(&self, f: impl Fn() + 'static) {
+        self.on("activate", move |_, _| {
+            f();
+            Value::None
+        });
+    }
+}
+
+impl Scale {
+    pub fn new(o: Orientation, a: Option<&Adjustment>) -> Scale {
+        let s: Scale = new();
+        s.set("orientation", o.to_value());
+        let Some(a) = a else { return s };
+        let show = {
+            let me = s.downgrade();
+            move |a: &Adjustment| {
+                if let Some(s) = me.upgrade() {
+                    for (n, v) in [("least", a.lower()), ("most", a.upper()), ("step", a.number("step")), ("page", a.number("big-step")), ("value", a.value())] {
+                        s.set(n, v.to_value());
+                    }
+                }
+            }
+        };
+        show(a);
+        let f = show.clone();
+        a.connect_changed(move |a| f(a));
+        a.connect_value_changed(show);
+        // The person moves it.
+        let a = a.clone();
+        s.on_notify("value", move |s: &Scale| a.set_value(s.number("value")));
+        s
+    }
+}
+
+impl Frame {
+    pub fn new(t: Option<&str>) -> Frame {
+        let f: Frame = new();
+        f.set_label(t);
+        f
+    }
+}
+
+impl Banner {
+    pub fn new(t: &str) -> Banner {
+        Banner::builder().title(t).build()
     }
 }
 
@@ -965,6 +1166,13 @@ impl Window {
         if let Some(a) = Application::the() {
             a.leave_if_done();
         }
+    }
+    /// The window is on its way out.
+    pub fn connect_unrealize(&self, f: impl Fn(&Window) + 'static) {
+        self.on("destroy", move |w, _| {
+            f(w);
+            Value::None
+        });
     }
     pub fn connect_close_request(&self, f: impl Fn(&Window) -> glib::Propagation + 'static) {
         self.on("close-request", move |w, _| Value::Bool(f(w).is_stop()));

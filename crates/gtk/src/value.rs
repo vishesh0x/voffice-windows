@@ -71,6 +71,11 @@ impl PartialEq<GString> for String {
         *self == o.0
     }
 }
+impl PartialEq<GString> for &str {
+    fn eq(&self, o: &GString) -> bool {
+        **self == *o.0
+    }
+}
 impl PartialEq<GString> for str {
     fn eq(&self, o: &GString) -> bool {
         *self == *o.0

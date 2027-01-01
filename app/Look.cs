@@ -131,6 +131,9 @@ static class Look
         if (Up(n, "presenter")) t.Foreground = new SolidColorBrush(Hex(n.Has("presenter-count") || n.Has("presenter-clock") || n.Has("label-caps") ? 0xC9C2B6u : 0xF4F0E8u));
         if (n.Num("text-scale") is > 0 and var k && Math.Abs(k - 1) > 0.01) t.FontSize *= k;
         if (n.Text("family") is { } f) t.FontFamily = new FontFamily(f);
+        if (n.Raw("bold") is not null) t.FontWeight = new FontWeight((ushort)(n.Flag("bold") ? 700 : 400));
+        if (n.Raw("italic") is not null) t.FontStyle = n.Flag("italic") ? global::Windows.UI.Text.FontStyle.Italic : global::Windows.UI.Text.FontStyle.Normal;
+        if (n.Raw("ink") is not null) t.Foreground = new SolidColorBrush(Hex((uint)n.Num("ink")));
     }
 
     /// <summary>The coloured label of a kind of file.</summary>

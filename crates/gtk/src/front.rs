@@ -39,12 +39,11 @@ pub(crate) fn press(w: &Widget) {
     if let Some(t) = w.downcast_ref::<ToggleButton>() {
         if action.is_empty() {
             t.set_active(!t.is_active());
-            t.emit("toggled", &[]);
         }
     } else if let Some(c) = w.downcast_ref::<CheckButton>() {
         let on = action.is_empty() && (!c.is_active() || c.get("group") == Value::None && !c.flag("grouped"));
         if on {
-            check(c, !c.is_active());
+            c.set_active(!c.is_active());
         }
     } else if let Some(s) = w.downcast_ref::<SwitchRow>() {
         s.set_active(!s.is_active());
@@ -65,21 +64,6 @@ pub(crate) fn press(w: &Widget) {
         w.notify("active");
         wire::prop(w, "active");
     }
-}
-
-/// Of a group of buttons only one is on.
-fn check(c: &CheckButton, on: bool) {
-    let head = c.get("group").get::<CheckButton>().unwrap_or_else(|_| c.clone());
-    if on {
-        for o in wire::every::<CheckButton>() {
-            if o != *c && (o == head || o.get("group") == head.to_value()) && o.is_active() {
-                o.set_active(false);
-                o.emit("toggled", &[]);
-            }
-        }
-    }
-    c.set_active(on);
-    c.emit("toggled", &[]);
 }
 
 /// A row that was clicked or got Enter.
@@ -145,6 +129,12 @@ pub fn event(id: u64, name: &str, v: &Json) -> bool {
         "click" => press(&w),
         "text" => text(&w, v),
         "enter" => enter(&w),
+        "activate" => {
+            w.emit("activate", &[]);
+        }
+        "make-popover" => {
+            w.emit("make-popover", &[]);
+        }
         "apply" => {
             w.emit("apply", &[]);
         }
@@ -176,7 +166,13 @@ pub fn event(id: u64, name: &str, v: &Json) -> bool {
             w.put("shown-child", s(v, "to").to_value(), false);
         }
         "picked" => {
-            w.emit("picked", &[s(v, "text").to_value()]);
+            match v["rows"].as_array() {
+                Some(l) => w.put("picked", Value::List(l.iter().map(|n| n.as_f64().unwrap_or(0.0).to_value()).collect::<Vec<_>>().into()), false),
+                None => {
+                    w.emit("picked", &[s(v, "text").to_value()]);
+                    false
+                }
+            };
         }
         "select-row" => {
             if let Some(l) = w.downcast_ref::<ListBox>() {

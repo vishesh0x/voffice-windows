@@ -87,6 +87,10 @@ msgstr "Satu berkas untuk setiap rekaman…"
 msgid "A large, light text across each page."
 msgstr "Teks besar dan terang melintang di setiap halaman."
 
+#: crates/app/src/macro_list.rs
+msgid "A macro is a small program that does the same steps for you each time."
+msgstr "Makro adalah program kecil yang melakukan langkah yang sama untuk Anda setiap kali."
+
 #: crates/app/src/window.rs
 msgid "A Markdown file keeps headings, lists, links and simple formats only."
 msgstr "Berkas Markdown hanya menyimpan judul, daftar, tautan, dan format sederhana."
@@ -143,6 +147,10 @@ msgstr "Bilangan bulat"
 #: crates/app/src/deck/dialogs.rs
 msgid "A4 paper"
 msgstr "Kertas A4"
+
+#: crates/app/src/macros.rs
+msgid "Abort"
+msgstr "Hentikan"
 
 #: crates/app/src/word/equation.rs
 msgid "About equal"
@@ -298,6 +306,10 @@ msgstr "Semua surat dalam satu dokumen, atau satu berkas untuk masing-masing"
 msgid "All lines"
 msgstr "Semua garis"
 
+#: crates/app/src/macro_list.rs
+msgid "All macros in it go away. You cannot undo this."
+msgstr "Semua makro di dalamnya akan dihapus. Ini tidak dapat diurungkan."
+
 #: crates/app/src/pdf/dialogs.rs
 msgid "All pages of the file"
 msgstr "Semua halaman berkas"
@@ -314,6 +326,10 @@ msgstr "Semua slide"
 msgid "All values"
 msgstr "Semua nilai"
 
+#: crates/app/src/macros.rs
+msgid "Allow until the file closes"
+msgstr "Izinkan sampai file ditutup"
+
 #: crates/app/src/pdf/dialogs.rs
 msgid "Also the form fields"
 msgstr "Juga bidang formulir"
@@ -321,6 +337,10 @@ msgstr "Juga bidang formulir"
 #: crates/app/src/i18n.rs
 msgid "Alt"
 msgstr "Alt"
+
+#: crates/app/src/macros.rs
+msgid "Always allow for this file"
+msgstr "Selalu izinkan untuk file ini"
 
 #: crates/app/src/library.rs
 msgid "An empty page"
@@ -618,12 +638,18 @@ msgstr "Daftar berbutir"
 msgid "Calculate"
 msgstr "Hitung"
 
+#: crates/app/src/macros.rs
+msgid "call functions of the system"
+msgstr "memanggil fungsi sistem"
+
 #: crates/app/src/pdf/panel.rs
 msgid "Callout"
 msgstr "Balon keterangan"
 
 #: crates/app/src/deck/dialogs.rs
 #: crates/app/src/library.rs
+#: crates/app/src/macro_list.rs
+#: crates/app/src/macros.rs
 #: crates/app/src/pdf/dialogs.rs
 #: crates/app/src/pdf/redact.rs
 #: crates/app/src/scan.rs
@@ -686,6 +712,10 @@ msgstr "Ganti di semua tempat"
 #: crates/app/src/deck/tools.rs
 msgid "Change layout…"
 msgstr "Ubah tata letak…"
+
+#: crates/app/src/macros.rs
+msgid "change macros"
+msgstr "mengubah makro"
 
 #: crates/app/src/word/mod.rs
 msgid "Change the equation…"
@@ -757,6 +787,7 @@ msgstr "Periksa dokumen"
 msgid "Check the signatures"
 msgstr "Periksa tanda tangan"
 
+#: crates/app/src/macro_dialog.rs
 #: crates/app/src/pdf/fields.rs
 msgid "Choices"
 msgstr "Pilihan"
@@ -827,17 +858,37 @@ msgstr "Klik sebuah bidang lalu ketik."
 msgid "Click an equation two times to change it."
 msgstr "Klik dua kali sebuah persamaan untuk mengubahnya."
 
-#: crates/app/src/deck/mod.rs
-msgid "Click here and type"
-msgstr "Klik di sini lalu ketik"
-
 #: crates/app/src/pdf/dialogs.rs
 msgid "Click on the page where the signature goes."
 msgstr "Klik di halaman tempat tanda tangan ditaruh."
 
+#: crates/app/src/deck/places.rs
+msgid "Click to add a chart"
+msgstr "Klik untuk menambah bagan"
+
+#: crates/app/src/deck/places.rs
+msgid "Click to add a picture"
+msgstr "Klik untuk menambah gambar"
+
+#: crates/app/src/deck/places.rs
+msgid "Click to add a table"
+msgstr "Klik untuk menambah tabel"
+
+#: crates/app/src/deck/places.rs
+msgid "Click to add text"
+msgstr "Klik untuk menambah teks"
+
+#: crates/app/src/deck/places.rs
+msgid "Click to add title"
+msgstr "Klik untuk menambah judul"
+
 #: crates/app/src/help.rs
 msgid "Click two times in the space at the top or the bottom of a page."
 msgstr "Klik dua kali di ruang bagian atas atau bawah halaman."
+
+#: crates/app/src/help.rs
+msgid "Click words or a dashed box, and type. Press Esc to select the whole box."
+msgstr "Klik kata atau kotak bergaris putus-putus, lalu ketik. Tekan Esc untuk memilih seluruh kotak."
 
 #: crates/app/src/help.rs
 msgid "Click, or press the space bar, for the next step. Press Esc to end the show."
@@ -959,6 +1010,10 @@ msgstr "Kompres"
 msgid "Conditional formatting"
 msgstr "Format bersyarat"
 
+#: crates/app/src/macros.rs
+msgid "connect to other computers"
+msgstr "terhubung ke komputer lain"
+
 #: crates/app/src/deck/mod.rs
 msgid "Connector"
 msgstr "Konektor"
@@ -1042,6 +1097,14 @@ msgstr "CSV, hanya lembar saat ini"
 msgid "Ctrl"
 msgstr "Ctrl"
 
+#: crates/app/src/macro_list.rs
+msgid "Ctrl+Shift+{k}"
+msgstr "Ctrl+Shift+{k}"
+
+#: crates/app/src/macro_list.rs
+msgid "Ctrl+{}"
+msgstr "Ctrl+{}"
+
 #: crates/app/src/deck/dialogs.rs
 #: crates/app/src/deck/mod.rs
 #: crates/app/src/sheet/mod.rs
@@ -1107,6 +1170,7 @@ msgid "Degree"
 msgstr "Derajat"
 
 #: crates/app/src/deck/mod.rs
+#: crates/app/src/macro_list.rs
 #: crates/app/src/pdf/panel.rs
 #: crates/app/src/pdf/tools.rs
 #: crates/app/src/sheet/dialogs.rs
@@ -1152,6 +1216,14 @@ msgstr "Hapus tabel"
 #: crates/app/src/pdf/mod.rs
 msgid "Delete the mark"
 msgstr "Hapus tanda"
+
+#: crates/app/src/macro_list.rs
+msgid "Delete the module"
+msgstr "Hapus modul"
+
+#: crates/app/src/macro_list.rs
+msgid "Delete the module “{}”?"
+msgstr "Hapus modul “{}”?"
 
 #: crates/app/src/sheet/dialogs.rs
 msgid "Delete “{name}”?"
@@ -1463,6 +1535,10 @@ msgstr "Berkas"
 msgid "Files"
 msgstr "Berkas"
 
+#: crates/app/src/settings.rs
+msgid "Files that may always run their macros: {}"
+msgstr "File yang selalu boleh menjalankan makronya: {}"
+
 #: crates/app/src/word/merge.rs
 msgid "Files to make: {n}"
 msgstr "Berkas yang akan dibuat: {n}"
@@ -1668,6 +1744,10 @@ msgstr "Pecahan"
 #: crates/app/src/sheet/tools.rs
 msgid "Freeze"
 msgstr "Bekukan"
+
+#: crates/app/src/macros.rs
+msgid "From a macro in “{}”"
+msgstr "Dari makro di “{}”"
 
 #: crates/app/src/pdf/dialogs.rs
 msgid "From the bottom, %"
@@ -1909,6 +1989,10 @@ msgstr "Sembunyikan baris"
 msgid "Hide sheet"
 msgstr "Sembunyikan lembar"
 
+#: crates/app/src/macros.rs
+msgid "hide what they do"
+msgstr "menyembunyikan apa yang dilakukannya"
+
 #: crates/app/src/pdf/commands.rs
 #: crates/app/src/pdf/mod.rs
 #: crates/app/src/word/tools.rs
@@ -1942,6 +2026,10 @@ msgstr "Jika tepinya tidak pas, tekan “Tepi” lalu seret sudut-sudutnya."
 #: crates/app/src/window.rs
 msgid "If you save over it, the changes of the other program are lost."
 msgstr "Jika Anda menimpanya, perubahan dari program lain akan hilang."
+
+#: crates/app/src/macros.rs
+msgid "Ignore"
+msgstr "Abaikan"
 
 #: crates/app/src/spelling.rs
 #: crates/app/src/word/dialogs.rs
@@ -2092,6 +2180,10 @@ msgstr "Jaga semua baris di satu halaman"
 msgid "Keep the text"
 msgstr "Pakai teks ini"
 
+#: crates/app/src/macros.rs
+msgid "Keep them off"
+msgstr "Biarkan nonaktif"
+
 #: crates/app/src/word/dialogs.rs
 msgid "Keep with the next paragraph"
 msgstr "Jaga bersama paragraf berikutnya"
@@ -2162,6 +2254,10 @@ msgstr "Kiri, tengah, kanan, rata"
 msgid "Legal"
 msgstr "Legal"
 
+#: crates/app/src/macro_dialog.rs
+msgid "Less"
+msgstr "Lebih sedikit"
+
 #: crates/app/src/sheet/dialogs.rs
 msgid "less than"
 msgstr "kurang dari"
@@ -2169,6 +2265,10 @@ msgstr "kurang dari"
 #: crates/app/src/library.rs
 msgid "Lesson"
 msgstr "Pelajaran"
+
+#: crates/app/src/macros.rs
+msgid "Let the macros in “{}” run?"
+msgstr "Izinkan makro di “{}” berjalan?"
 
 #: crates/app/src/deck/presenter.rs
 msgid "Let the time run"
@@ -2320,6 +2420,24 @@ msgstr "Mencari pemindai…"
 msgid "lower case"
 msgstr "huruf kecil"
 
+#: crates/app/src/macro_list.rs
+#: crates/app/src/settings.rs
+msgid "Macros"
+msgstr "Makro"
+
+#: crates/app/src/macros.rs
+msgid "Macros are small programs in a file. They can change this document. In Voffice they cannot use your files, the internet or other programs. Say yes only when you know who made the file."
+msgstr "Makro adalah program kecil di dalam file. Makro dapat mengubah dokumen ini. Di Voffice, makro tidak dapat menggunakan file Anda, internet, atau program lain. Setujui hanya jika Anda tahu siapa yang membuat file ini."
+
+#: crates/app/src/macros.rs
+msgid "Macros do not run in this kind of document yet."
+msgstr "Makro belum berjalan di jenis dokumen ini."
+
+#: crates/app/src/macros.rs
+#: crates/app/src/window.rs
+msgid "Macros…"
+msgstr "Makro…"
+
 #: crates/app/src/library.rs
 msgid "Made for paper people"
 msgstr "Dibuat untuk orang kertas"
@@ -2468,6 +2586,10 @@ msgstr "Milimeter"
 msgid "Minutes between automatic saves"
 msgstr "Menit antar penyimpanan otomatis"
 
+#: crates/app/src/macros.rs
+msgid "Module {module}, line {line}."
+msgstr "Modul {module}, baris {line}."
+
 #: crates/app/src/library.rs
 msgid "Money in and money out"
 msgstr "Uang masuk dan keluar"
@@ -2477,6 +2599,7 @@ msgid "Monthly budget"
 msgstr "Anggaran bulanan"
 
 #: crates/app/src/library.rs
+#: crates/app/src/macro_dialog.rs
 msgid "More"
 msgstr "Lainnya"
 
@@ -2581,6 +2704,10 @@ msgstr "Nama setiap berkas"
 msgid "Name of the cell"
 msgstr "Nama sel"
 
+#: crates/app/src/macro_list.rs
+msgid "Name of the module"
+msgstr "Nama modul"
+
 #: crates/app/src/sheet/dialogs.rs
 msgid "Name or what it does"
 msgstr "Nama atau kegunaannya"
@@ -2616,6 +2743,10 @@ msgstr "Catatan akhir baru"
 #: crates/app/src/word/dialogs.rs
 msgid "New footnote"
 msgstr "Catatan kaki baru"
+
+#: crates/app/src/macro_list.rs
+msgid "New module"
+msgstr "Modul baru"
 
 #: crates/app/src/pdf/dialogs.rs
 msgid "New note"
@@ -2684,6 +2815,10 @@ msgstr "Berikutnya: akhir"
 #: crates/app/src/deck/dialogs.rs
 msgid "Night to teal"
 msgstr "Malam ke hijau kebiruan"
+
+#: crates/app/src/macros.rs
+msgid "No"
+msgstr "Tidak"
 
 #: crates/app/src/sheet/tools.rs
 #: crates/app/src/word/tools.rs
@@ -2893,6 +3028,7 @@ msgstr "Angka dari"
 msgid "Object"
 msgstr "Objek"
 
+#: crates/app/src/macros.rs
 #: crates/app/src/ui.rs
 msgid "OK"
 msgstr "OK"
@@ -3372,6 +3508,10 @@ msgstr "Tekan F5. Shift+F5 mulai dari slide yang sedang Anda lihat."
 msgid "Press F7 to see all wrong words at one time."
 msgstr "Tekan F7 untuk melihat semua kata yang salah sekaligus."
 
+#: crates/app/src/macros.rs
+msgid "press keys for you"
+msgstr "menekan tombol untuk Anda"
+
 #: crates/app/src/help.rs
 msgid "Press the buttons, or write as in LaTeX. You see the equation while you write."
 msgstr "Tekan tombolnya, atau tulis seperti di LaTeX. Persamaan terlihat selagi Anda menulis."
@@ -3507,6 +3647,14 @@ msgstr "tombol radio, mati"
 msgid "radio button, on"
 msgstr "tombol radio, hidup"
 
+#: crates/app/src/macros.rs
+msgid "read settings of the computer"
+msgstr "membaca pengaturan komputer"
+
+#: crates/app/src/macros.rs
+msgid "read, write or delete files"
+msgstr "membaca, menulis, atau menghapus file"
+
 #: crates/app/src/scan.rs
 msgid "Reads the words and opens them as a document"
 msgstr "Membaca kata-katanya dan membukanya sebagai dokumen"
@@ -3619,9 +3767,14 @@ msgstr "Hapus kata sandi"
 msgid "Remove what is marked?"
 msgstr "Hapus yang ditandai?"
 
+#: crates/app/src/macro_list.rs
 #: crates/app/src/sheet/dialogs.rs
 msgid "Rename"
 msgstr "Ganti nama"
+
+#: crates/app/src/macro_list.rs
+msgid "Rename the module"
+msgstr "Ganti nama modul"
 
 #: crates/app/src/sheet/dialogs.rs
 msgid "Rename the sheet"
@@ -3678,6 +3831,10 @@ msgstr "Laporan"
 #: crates/app/src/word/panel.rs
 msgid "Resolve"
 msgstr "Selesaikan"
+
+#: crates/app/src/macros.rs
+msgid "Retry"
+msgstr "Ulangi"
 
 #: crates/app/src/deck/dialogs.rs
 msgid "Reveal"
@@ -3747,6 +3904,14 @@ msgstr "Baris {a}, kolom {b}"
 #: crates/app/src/sheet/tools.rs
 msgid "Rows and columns before the cell"
 msgstr "Baris dan kolom sebelum sel"
+
+#: crates/app/src/macro_list.rs
+msgid "Run"
+msgstr "Jalankan"
+
+#: crates/app/src/macro_list.rs
+msgid "Run the selected macro"
+msgstr "Jalankan makro yang dipilih"
 
 #: crates/app/src/library.rs
 msgid "Résumé"
@@ -4081,6 +4246,10 @@ msgstr "Tampilkan nomor"
 msgid "Show only some rows"
 msgstr "Menampilkan sebagian baris saja"
 
+#: crates/app/src/macros.rs
+msgid "Show the line"
+msgstr "Tampilkan baris"
+
 #: crates/app/src/word/tools.rs
 msgid "Show them"
 msgstr "Tampilkan"
@@ -4258,6 +4427,10 @@ msgstr "Utuh"
 msgid "Some files are no pictures"
 msgstr "Beberapa berkas bukan gambar"
 
+#: crates/app/src/macro_list.rs
+msgid "Some of the macros are damaged. Voffice could not read them."
+msgstr "Beberapa makro rusak. Voffice tidak dapat membacanya."
+
 #: crates/app/src/window.rs
 msgid "Someone moved or deleted it. Save it again in the same place, or under another name."
 msgstr "Seseorang memindahkan atau menghapusnya. Simpan lagi di tempat yang sama, atau dengan nama lain."
@@ -4424,6 +4597,10 @@ msgstr "Mulai dari slide ini"
 msgid "Start on a new page"
 msgstr "Mulai di halaman baru"
 
+#: crates/app/src/macros.rs
+msgid "start other programs"
+msgstr "menjalankan program lain"
+
 #: crates/app/src/settings.rs
 #: crates/app/src/window.rs
 msgid "Start the slide show"
@@ -4437,9 +4614,20 @@ msgstr "Mulai waktu lagi dari nol"
 msgid "Start Voffice again. It asks if you want the work back that you did not save."
 msgstr "Jalankan Voffice lagi. Voffice bertanya apakah Anda mau mengambil kembali pekerjaan yang belum disimpan."
 
+#: crates/app/src/macros.rs
+msgid "start when the file opens or closes"
+msgstr "berjalan saat file dibuka atau ditutup"
+
+#: crates/app/src/macro_dialog.rs
+#: crates/app/src/macros.rs
 #: crates/app/src/pdf/redact.rs
 msgid "Stop"
 msgstr "Berhenti"
+
+#: crates/app/src/macro_dialog.rs
+#: crates/app/src/macros.rs
+msgid "Stop the macro"
+msgstr "Hentikan makro"
 
 #: crates/app/src/deck/presenter.rs
 msgid "Stop the time"
@@ -4614,6 +4802,10 @@ msgstr "Teks di dalam sel"
 msgid "Text in the middle"
 msgstr "Teks di tengah"
 
+#: crates/app/src/macro_list.rs
+msgid "Text of the macro"
+msgstr "Teks makro"
+
 #: crates/app/src/pdf/dialogs.rs
 msgid "Text on the page"
 msgstr "Teks di halaman"
@@ -4637,6 +4829,10 @@ msgstr "Dengan begitu tidak ada gambar yang tersisa."
 #: crates/app/src/sheet/typing.rs
 msgid "The active cell. Type a cell or a name and press Enter to go to it."
 msgstr "Sel aktif. Ketik sel atau nama lalu tekan Enter untuk pergi ke sana."
+
+#: crates/app/src/macro_list.rs
+msgid "The author of this file locked the text of the macros with a password."
+msgstr "Pembuat file ini mengunci teks makro dengan kata sandi."
 
 #: crates/app/src/sheet/typing.rs
 msgid "The cell does not take this"
@@ -4699,6 +4895,10 @@ msgstr "Berkas tidak sampai ke tempatnya"
 msgid "The file has no list of its chapters."
 msgstr "Berkas tidak punya daftar babnya."
 
+#: crates/app/src/macros.rs
+msgid "The file has no macro with the name “{}”."
+msgstr "File ini tidak memiliki makro bernama “{}”."
+
 #: crates/app/src/word/merge.rs
 msgid "The file has no records. The first row needs the names of the fields, and each row after it is one record."
 msgstr "Berkas tidak punya rekaman. Baris pertama perlu nama bidang, dan setiap baris setelahnya adalah satu rekaman."
@@ -4758,6 +4958,42 @@ msgstr "Daftar perlu minimal satu nilai."
 #: crates/app/src/sheet/dialogs.rs
 msgid "The list of this cell is empty."
 msgstr "Daftar sel ini kosong."
+
+#: crates/app/src/macros.rs
+msgid "The macro is done"
+msgstr "Makro selesai"
+
+#: crates/app/src/macros.rs
+msgid "The macro stopped"
+msgstr "Makro berhenti"
+
+#: crates/app/src/macros.rs
+msgid "The macro stopped because of a fault in Voffice. The document is as it was."
+msgstr "Makro berhenti karena kesalahan di Voffice. Dokumen tetap seperti semula."
+
+#: crates/app/src/macros.rs
+msgid "The macro stopped with an error"
+msgstr "Makro berhenti karena kesalahan"
+
+#: crates/app/src/macros.rs
+msgid "The macro stopped."
+msgstr "Makro berhenti."
+
+#: crates/app/src/macros.rs
+msgid "The macro “{}” is done."
+msgstr "Makro “{}” selesai."
+
+#: crates/app/src/macros.rs
+msgid "The macro “{}” is working…"
+msgstr "Makro “{}” sedang berjalan…"
+
+#: crates/app/src/window.rs
+msgid "The macros need a file of the kind .{a}. A save makes a new file."
+msgstr "Makro memerlukan file berjenis .{a}. Penyimpanan akan membuat file baru."
+
+#: crates/app/src/macro_list.rs
+msgid "The macros of this file cannot hold the letter “{}”."
+msgstr "Makro file ini tidak dapat memuat karakter “{}”."
 
 #: crates/app/src/word/dialogs.rs
 msgid "The margins leave no room for text. Use smaller margins."
@@ -4879,6 +5115,10 @@ msgstr "Slide sekarang"
 msgid "The spell check is off."
 msgstr "Pemeriksaan ejaan mati."
 
+#: crates/app/src/macros.rs
+msgid "The text of these macros also wants to:"
+msgstr "Teks makro ini juga ingin:"
+
 #: crates/app/src/word/dialogs.rs
 msgid "The thesaurus does not know this word."
 msgstr "Tesaurus tidak mengenal kata ini."
@@ -4955,6 +5195,10 @@ msgstr "Tebal di sekeliling"
 msgid "Thin"
 msgstr "Tipis"
 
+#: crates/app/src/macros.rs
+msgid "This button starts a macro that is not in the file."
+msgstr "Tombol ini menjalankan makro yang tidak ada di dalam file."
+
 #: crates/app/src/sheet/commands.rs
 msgid "This chart stays as it is in the file. You can move it, change its size or delete it."
 msgstr "Bagan ini tetap apa adanya di berkas. Anda bisa memindahkan, mengubah ukuran, atau menghapusnya."
@@ -4976,6 +5220,10 @@ msgstr "Dokumen ini hilang jika Anda tidak menyimpannya."
 msgid "This field cannot be changed."
 msgstr "Bidang ini tidak bisa diubah."
 
+#: crates/app/src/macro_list.rs
+msgid "This file also has scripts in other languages. Voffice does not run them."
+msgstr "File ini juga memiliki skrip dalam bahasa lain. Voffice tidak menjalankannya."
+
 #: crates/app/src/main.rs
 msgid "this file cannot become a PDF here"
 msgstr "berkas ini tidak bisa menjadi PDF di sini"
@@ -4988,9 +5236,21 @@ msgstr "Berkas ini tidak bisa menjadi PDF/A"
 msgid "This file has a form of an old kind (XFA) that Voffice cannot fill in."
 msgstr "Berkas ini punya formulir jenis lama (XFA) yang tidak bisa diisi Voffice."
 
+#: crates/app/src/macros.rs
+msgid "This file has macros. They are off."
+msgstr "File ini memiliki makro. Makro dinonaktifkan."
+
 #: crates/app/src/pdf/dialogs.rs
 msgid "This file has no digital signature. A drawn signature is only a picture, so Voffice cannot check it."
 msgstr "Berkas ini tidak punya tanda tangan digital. Tanda tangan gambar hanyalah gambar, jadi Voffice tidak bisa memeriksanya."
+
+#: crates/app/src/macro_list.rs
+msgid "This file has no macros"
+msgstr "File ini tidak memiliki makro"
+
+#: crates/app/src/macro_list.rs
+msgid "This file has no macros."
+msgstr "File ini tidak memiliki makro."
 
 #: crates/app/src/pdf/dialogs.rs
 msgid "This file has only one page."
@@ -5214,6 +5474,10 @@ msgstr "Transisi"
 msgid "Transition…"
 msgstr "Transisi…"
 
+#: crates/app/src/macros.rs
+msgid "Try again"
+msgstr "Coba lagi"
+
 #: crates/app/src/library.rs
 msgid "Try fewer letters, or open the file with Ctrl+O."
 msgstr "Coba huruf yang lebih sedikit, atau buka berkas dengan Ctrl+O."
@@ -5221,6 +5485,10 @@ msgstr "Coba huruf yang lebih sedikit, atau buka berkas dengan Ctrl+O."
 #: crates/app/src/deck/tools.rs
 msgid "Turn"
 msgstr "Putar"
+
+#: crates/app/src/settings.rs
+msgid "Turn all off"
+msgstr "Nonaktifkan semua"
 
 #: crates/app/src/word/dialogs.rs
 msgid "Turn on"
@@ -5285,6 +5553,10 @@ msgstr "Garis bawahi teks terpilih"
 msgid "Undo"
 msgstr "Urungkan"
 
+#: crates/app/src/macros.rs
+msgid "Undo takes back what the macro did until then."
+msgstr "Urungkan membatalkan apa yang dilakukan makro sampai saat itu."
+
 #: crates/app/src/deck/tools.rs
 #: crates/app/src/settings.rs
 msgid "Ungroup"
@@ -5338,6 +5610,10 @@ msgstr "Pakai gambar…"
 #: crates/app/src/word/dialogs.rs
 msgid "Use for the whole document"
 msgstr "Pakai untuk seluruh dokumen"
+
+#: crates/app/src/macro_list.rs
+msgid "Use letters, digits and “_”. The first one is a letter."
+msgstr "Gunakan huruf, angka, dan “_”. Karakter pertama harus huruf."
 
 #: crates/app/src/sheet/mod.rs
 msgid "Use the selected cells"
@@ -5425,6 +5701,10 @@ msgstr "Voffice tidak bisa membaca berkas ini."
 msgid "Voffice does not know"
 msgstr "Voffice tidak mengenal"
 
+#: crates/app/src/macros.rs
+msgid "Voffice does not let them do that."
+msgstr "Voffice tidak mengizinkannya."
+
 #: crates/app/src/window.rs
 msgid "Voffice does not open this link"
 msgstr "Voffice tidak membuka tautan ini"
@@ -5505,6 +5785,10 @@ msgstr "Kapan, di mana, dan apa"
 #: crates/app/src/deck/dialogs.rs
 msgid "Where does the colour go?"
 msgstr "Ke mana warnanya?"
+
+#: crates/app/src/help.rs
+msgid "While you type, drag the frame to move the box, or drag a small square on the frame to change its size."
+msgstr "Saat mengetik, seret bingkai untuk memindahkan kotak, atau seret kotak kecil di bingkai untuk mengubah ukurannya."
 
 #: crates/app/src/ui.rs
 msgid "White"
@@ -5635,6 +5919,10 @@ msgstr "Sedang bekerja…"
 msgid "Wrap text"
 msgstr "Bungkus teks"
 
+#: crates/app/src/macro_list.rs
+msgid "Write a macro"
+msgstr "Tulis makro"
+
 #: crates/app/src/help.rs
 msgid "Write an equation"
 msgstr "Menulis persamaan"
@@ -5642,6 +5930,10 @@ msgstr "Menulis persamaan"
 #: crates/app/src/word/equation.rs
 msgid "Write as in LaTeX: x^2, a_1, \\frac{a}{b}, \\sqrt{x}, \\alpha. Select a part and press a button to put it inside."
 msgstr "Tulis seperti di LaTeX: x^2, a_1, \\frac{a}{b}, \\sqrt{x}, \\alpha. Pilih sebagian lalu tekan tombol untuk memasukkannya."
+
+#: crates/app/src/help.rs
+msgid "Write on a slide"
+msgstr "Menulis di slide"
 
 #: crates/app/src/help.rs
 msgid "Write one letter to many people"
@@ -5672,6 +5964,10 @@ msgstr "Tulis {page} untuk nomor halaman, {pages} untuk jumlah halaman, dan {dat
 #: crates/app/src/ui.rs
 msgid "Yellow"
 msgstr "Kuning"
+
+#: crates/app/src/macros.rs
+msgid "Yes"
+msgstr "Ya"
 
 #: crates/app/src/library.rs
 msgid "YESTERDAY"

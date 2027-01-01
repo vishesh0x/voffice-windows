@@ -4,6 +4,7 @@ crates/app/src/canvas.rs
 crates/app/src/deck/commands.rs
 crates/app/src/deck/dialogs.rs
 crates/app/src/deck/mod.rs
+crates/app/src/deck/places.rs
 crates/app/src/deck/presenter.rs
 crates/app/src/deck/show.rs
 crates/app/src/deck/thumbs.rs
@@ -13,6 +14,9 @@ crates/app/src/editor.rs
 crates/app/src/help.rs
 crates/app/src/lib.rs
 crates/app/src/library.rs
+crates/app/src/macro_dialog.rs
+crates/app/src/macro_list.rs
+crates/app/src/macros.rs
 crates/app/src/main.rs
 crates/app/src/pdf/commands.rs
 crates/app/src/pdf/dialogs.rs
