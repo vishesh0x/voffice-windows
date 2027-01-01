@@ -85,7 +85,8 @@ mod tests {
         if l.iter().any(|c| c == "en_US") {
             let c = (super::SYSTEM.checker)("en_US").unwrap();
             assert!(c.right("letter") && !c.right("leter"));
-            assert!(c.near("leter").iter().any(|w| w == "letter"), "{:?}", c.near("leter"));
+            // Each version of Windows puts the words in an order of its own, and leaves out some.
+            assert!(c.near("recieve").iter().any(|w| w == "receive"), "{:?}", c.near("recieve"));
         }
         assert!((super::SYSTEM.checker)("xx_YY").is_none());
     }
