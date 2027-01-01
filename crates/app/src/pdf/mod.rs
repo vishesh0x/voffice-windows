@@ -655,6 +655,10 @@ impl PdfView {
     // ---------------------------------------------------------------- keyboard
 
     fn key(self: &Rc<Self>, key: gdk::Key, m: gdk::ModifierType) -> bool {
+        if ui::menu_key(key, m) {
+            self.menu(f64::from(self.canvas.width()) / 2.0, f64::from(self.canvas.height()) / 3.0);
+            return true;
+        }
         let shift = m.contains(gdk::ModifierType::SHIFT_MASK);
         let ctrl = m.contains(gdk::ModifierType::CONTROL_MASK);
         if m.contains(gdk::ModifierType::ALT_MASK) {

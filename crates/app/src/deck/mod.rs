@@ -1108,6 +1108,12 @@ impl DeckView {
     }
 
     fn key(self: &Rc<Self>, key: gdk::Key, m: gdk::ModifierType) -> bool {
+        if ui::menu_key(key, m) {
+            let (x, y, w, h) = self.place();
+            let r = self.ed.borrow_mut().chosen().first().map_or(Rect::new(0.25, 0.25, 0.5, 0.5), rect_of);
+            self.menu(x + f64::from(r.x + r.w / 2.0) * w, y + f64::from(r.y + r.h / 2.0) * h);
+            return true;
+        }
         let shift = m.contains(gdk::ModifierType::SHIFT_MASK);
         let ctrl = m.contains(gdk::ModifierType::CONTROL_MASK);
         if m.contains(gdk::ModifierType::ALT_MASK) {

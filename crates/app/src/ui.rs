@@ -390,6 +390,11 @@ pub fn keys(w: &impl IsA<gtk::Widget>, list: &[(&str, &str)]) {
     w.upcast_ref::<gtk::Widget>().add_controller(c);
 }
 
+/// Shift+F10 and the menu key open the menu that the right button opens.
+pub fn menu_key(key: gdk::Key, m: gdk::ModifierType) -> bool {
+    key == gdk::Key::Menu || key == gdk::Key::F10 && m.contains(gdk::ModifierType::SHIFT_MASK)
+}
+
 /// A menu at a point of a widget.
 pub fn context_menu(w: &impl IsA<gtk::Widget>, x: f64, y: f64, m: &gio::Menu) {
     let p = gtk::PopoverMenu::from_model(Some(m));

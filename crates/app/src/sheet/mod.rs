@@ -896,6 +896,17 @@ impl SheetView {
     }
 
     fn key(self: &Rc<Self>, ctl: &gtk::EventControllerKey, key: gdk::Key, m: gdk::ModifierType) -> bool {
+        if ui::menu_key(key, m) {
+            let b = {
+                let (v, e) = (self.part(), self.ed.borrow());
+                let a = e.area(e.active.0, e.active.1);
+                let b = v.rect(&self.grid(), e.sheet(), a.r1, a.c1, a.r2, a.c2);
+                let (hw, hh) = v.head();
+                ((b.0 + b.2 / 2.0).clamp(hw + 1.0, v.w.max(hw + 1.0)), (b.1 + b.3 / 2.0).clamp(hh + 1.0, v.h.max(hh + 1.0)))
+            };
+            self.menu(b.0, b.1);
+            return true;
+        }
         let shift = m.contains(gdk::ModifierType::SHIFT_MASK);
         let ctrl = m.contains(gdk::ModifierType::CONTROL_MASK);
         if m.contains(gdk::ModifierType::ALT_MASK) {

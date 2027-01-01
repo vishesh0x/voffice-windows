@@ -153,3 +153,31 @@ fn how_long_a_page_takes() {
         f.letters("a");
     }
 }
+
+/// An empty place of a layout takes the letters after one click, as in PowerPoint.
+#[test]
+fn letters_go_into_an_empty_place() {
+    let _one = ONE.lock().unwrap_or_else(|e| e.into_inner());
+    let mut f = Front::open(&format!("{}/../../core/rust/core/tests/fixtures/corpus/notes.pptx", env!("CARGO_MANIFEST_DIR")));
+    f.key(0xff56);
+    f.click(500.0, 400.0, 1);
+    f.letters("Words in a place");
+    assert!(f.reads().contains("Words in a place"), "{}", f.reads());
+}
+
+/// Shift+F10 and the menu key open the menu that the right button opens.
+#[test]
+fn the_menu_opens_from_the_keyboard() {
+    let _one = ONE.lock().unwrap_or_else(|e| e.into_inner());
+    for name in ["complex.docx", "complex.xlsx", "complex.pptx", "complex.pdf"] {
+        for (key, mods) in [(0xffc7, 1), (0xff67, 0)] {
+            // The program lives in one thread, and each start needs a new one.
+            let menus = std::thread::spawn(move || {
+                let mut f = Front::open(name);
+                f.send(f.window(), "key", json!({ "key": key, "mods": mods, "late": false }));
+                f.nodes.values().filter(|n| n.0 == "PopoverMenu").count()
+            });
+            assert_eq!(menus.join().unwrap(), 1, "{name}: menus after {key:x}");
+        }
+    }
+}

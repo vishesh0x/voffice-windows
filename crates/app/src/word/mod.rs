@@ -737,6 +737,14 @@ impl WordView {
     }
 
     fn key(&self, key: gdk::Key, m: gdk::ModifierType) -> bool {
+        if ui::menu_key(key, m) {
+            self.reveal_caret();
+            let head = self.ed.borrow().head;
+            let (sx, sy) = self.canvas.scroll();
+            let (x, y) = self.caret_box(head).map_or((8.0, 8.0), |(x, y, h)| (x - sx, y + h - sy));
+            self.menu(x, y);
+            return true;
+        }
         let shift = m.contains(gdk::ModifierType::SHIFT_MASK);
         let ctrl = m.contains(gdk::ModifierType::CONTROL_MASK);
         if m.contains(gdk::ModifierType::ALT_MASK) {
