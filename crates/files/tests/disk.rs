@@ -67,14 +67,17 @@ fn a_failed_save_leaves_the_old_file() {
 fn recent_files_keep_their_star_and_order() {
     let d = tempfile::tempdir().unwrap();
     let f = d.path().join("s/recent");
+    // Only whole paths come back, and those of Windows start with a drive.
+    let root = if cfg!(windows) { "C:/a" } else { "/a" };
+    let (one, two) = (format!("{root}/one.docx"), format!("{root}/new\nline.xlsx"));
     let mut r = Recent::load_from(f.clone());
-    r.add(Path::new("/a/one.docx"), 10);
-    r.add(Path::new("/a/new\nline.xlsx"), 20);
-    r.star(Path::new("/a/one.docx"), true);
-    r.add(Path::new("/a/one.docx"), 30);
+    r.add(Path::new(&one), 10);
+    r.add(Path::new(&two), 20);
+    r.star(Path::new(&one), true);
+    r.add(Path::new(&one), 30);
     let again = Recent::load_from(f);
     assert_eq!(again.entries.len(), 2);
-    assert_eq!(again.entries[0].path, Path::new("/a/one.docx"));
+    assert_eq!(again.entries[0].path, Path::new(&one));
     assert!(again.entries[0].starred);
-    assert_eq!(again.entries[1].path, Path::new("/a/new\nline.xlsx"));
+    assert_eq!(again.entries[1].path, Path::new(&two));
 }
