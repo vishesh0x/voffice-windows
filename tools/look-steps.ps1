@@ -245,3 +245,65 @@ Part 'spelling' {
     Check 'Windows gives a better word' ([bool](Find 'wrong'))
     Keys '{ESC}'
 }
+
+Part 'macros' {
+    $f = Join-Path $work 'dialog.odt'
+    Copy-Item "$PSScriptRoot\..\crates\app\tests\files\dialog.odt" $f
+    Start-Voffice @($f)
+    Shot 'macros-note'
+    # This PowerShell reads the file with the old letters of Windows.
+    Press ('Macros' + [char]0x2026) 'Button'
+    Start-Sleep 1
+    Shot 'macros-list'
+    Press 'Run' 'Button'
+    Start-Sleep 1
+    Shot 'macros-question'
+    Press 'Allow until the file closes' 'Button'
+    Start-Sleep 1
+    Shot 'macros-dialog'
+    Check 'the dialog of the macro is there' ([bool](Find 'OK' 'Button'))
+    Check 'OK waits for a name' (-not (Find 'OK' 'Button').Current.IsEnabled)
+    $c = New-Object System.Windows.Automation.PropertyCondition ($AE::ControlTypeProperty), ([System.Windows.Automation.ControlType]::Edit)
+    $e = Roots | ForEach-Object { $_.FindAll($All, $c) } | Where-Object { -not $_.Current.IsOffscreen -and $_.Current.ClassName -eq 'TextBox' } | Select-Object -Last 1
+    $r = $e.Current.BoundingRectangle
+    Click ($r.X + $r.Width / 2) ($r.Y + $r.Height / 2)
+    Keys 'Ravi' 900
+    Press 'By post' 'RadioButton'
+    Shot 'macros-filled'
+    Press 'OK' 'Button'
+    Start-Sleep 1
+    Check 'the macro wrote the order' ((Reads) -match 'Order: Ravi')
+    Shot 'macros-done'
+}
+
+Part 'drag' {
+    # A small window of another program gives a file, as Explorer does.
+    $f = Copy-File 'corpus\report.docx' 'dragged.docx'
+    $s = Join-Path $work 'giver.ps1'
+    Set-Content $s -Encoding utf8 @'
+param([string]$File)
+Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+$w = New-Object System.Windows.Forms.Form -Property @{ Text = 'Giver'; StartPosition = 'Manual'; Left = 1000; Top = 200; Width = 240; Height = 240; TopMost = $true }
+$w.Add_MouseDown({
+    $d = New-Object System.Windows.Forms.DataObject
+    $l = New-Object System.Collections.Specialized.StringCollection
+    [void]$l.Add($File)
+    $d.SetFileDropList($l)
+    [void]$w.DoDragDrop($d, 'Copy')
+})
+[void]$w.ShowDialog()
+'@
+    Start-Voffice -w 900 -h 700
+    $g = Start-Process powershell -ArgumentList '-NoProfile', '-Sta', '-ExecutionPolicy', 'Bypass', '-File', "`"$s`"", "`"$f`"" -PassThru -WindowStyle Hidden
+    try {
+        Start-Sleep 4
+        To 1120 340; Mouse 2; Start-Sleep -Milliseconds 300
+        for ($k = 1; $k -le 15; $k++) { To (1120 - 44 * $k) (340 + 6 * $k); Start-Sleep -Milliseconds 40 }
+        Start-Sleep -Milliseconds 500
+        Shot 'drag-over' -Whole
+        Mouse 4
+        Start-Sleep 3
+        Shot 'drag-done' -Whole
+        Check 'a file that is dragged in opens' (@(Roots | Where-Object { $_.Current.Name -match 'dragged' }).Count -eq 1)
+    } finally { if (-not $g.HasExited) { $g.Kill() } }
+}
